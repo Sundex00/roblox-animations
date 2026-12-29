@@ -1,0 +1,19 @@
+{
+  "name": "roblox-animations",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "model": "blender -b --factory-startup --python-exit-code 1 -P blender/build_character.py",
+    "dev": "node scripts/serve.mjs",
+    "render": "node scripts/render.mjs",
+    "check": "node scripts/check.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "private": true,
+  "type": "module"
+}

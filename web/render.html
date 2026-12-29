@@ -1,0 +1,15 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Renderer</title><style>body{margin:0}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<canvas id="c"></canvas>
+<script type="module">
+import { createStage } from './js/stage.js';
+const stage = await createStage(document.getElementById('c'));
+window.setup = (clip, w, h, angle) => {
+  stage.resize(w, h); stage.play(clip, 0);
+  const extra = clip === 'Jump' ? 1 : 0;
+  stage.frame(angle, (w < h ? 14.5 * h / w * .72 : 14.5) + extra * 3, 2.9 + extra * .8);
+};
+window.shot = t => { stage.seek(t); stage.render(); return document.getElementById('c').toDataURL('image/jpeg', .95); };
+window.clips = stage.clips.map(c => ({ name: c.name, duration: c.duration }));
+window.stage = stage;
+</script>
