@@ -32,6 +32,17 @@ def words(name, W, H, bg, items, extra=None):
     if extra: extra(d)
     for t, x, y, s, c in items: d.text((x, y), t, font=ImageFont.truetype(f'{T.TTF}', s), fill=c, anchor='mm')
     im.save(f'{OUT}/{name}.jpg', quality=93)
+def stamp(name, base, text, cx, cy, w, h, c, turn):
+    """Presses an inked stamp onto a finished sheet: the text always fits inside its border."""
+    im = Image.open(f'{OUT}/{base}.jpg').convert('RGB'); W, H = im.size; k = 3; m = Image.new('L', (W * k, H * k)); d = ImageDraw.Draw(m); x0, y0 = (cx - w / 2) * k, (cy - h / 2) * k; x1, y1 = x0 + w * k, y0 + h * k
+    d.rounded_rectangle((x0, y0, x1, y1), 20 * k, outline=255, width=9 * k); d.rounded_rectangle((x0 + 15 * k, y0 + 15 * k, x1 - 15 * k, y1 - 15 * k), 9 * k, outline=255, width=3 * k)
+    room, tall, size = (w - 76) * k, (h - 62) * k, 400 * k
+    while True:
+        f = ImageFont.truetype(T.TTF, size); l, t, r, b = d.textbbox((0, 0), text, font=f)
+        if r - l <= room and b - t <= tall: break
+        size -= 3
+    d.text((cx * k - (l + r) / 2, cy * k - (t + b) / 2), text, font=f, fill=255); m = m.rotate(turn, Image.BICUBIC, center=(cx * k, cy * k)).resize((W, H), Image.LANCZOS)
+    ink = np.asarray(m) / 255. * (.93 - .5 * smooth(1.1, 2.2, T.noise(H, W, 3, 3)) - .1 * smooth(0, 2, T.noise(H, W, 30, 30))); a = np.asarray(im).astype(float); Image.fromarray(np.clip(a * (1 - ink[..., None]) + np.array(c) * ink[..., None], 0, 255).astype(np.uint8)).save(f'{OUT}/{name}.jpg', quality=95)
 def lines(d, x0, x1, ys, c=(150, 156, 170), w=5): [d.line((x0, y, x1 - (i * 53) % 130, y), fill=c, width=w) for i, y in enumerate(ys)]
 def paper(d): lines(d, 60, 540, range(250, 760, 52)); d.line((60, 180, 540, 180), fill=(40, 44, 60), width=6)
 def filecard(d):
@@ -46,7 +57,7 @@ if __name__ == '__main__':
             lambda: brick('brick', (176, 84, 58)), lambda: ground('grass', (98, 164, 70), .13, 2.2), lambda: ground('concrete', (150, 146, 150), .06, 1.6), lambda: ground('asphalt', (72, 72, 80), .08, 1.3), lambda: ground('plaster', (240, 222, 186), .012, 5), lambda: ground('plaster_teal', (96, 158, 156), .015, 5), lambda: ground('plaster_plum', (120, 66, 74), .03, 5),
             lambda: sky('sky_day', [(0, (74, 160, 226)), (.6, (170, 220, 240)), (1, (232, 240, 226))], .85), skyline,
             lambda: words('sign', 1200, 240, (24, 104, 112), [('NOVA HIGH', 600, 122, 150, (250, 214, 120))]), lambda: words('test', 600, 800, (250, 248, 238), [('TEST', 170, 110, 90, dark), ('A+', 440, 420, 260, (222, 34, 40))], paper),
-            lambda: words('file', 600, 800, (244, 226, 184), [('POWER', 300, 370, 70, dark)], filecard), lambda: words('stamped', 600, 800, (244, 226, 184), [('POWER', 300, 370, 70, dark), ('CHARM', 300, 500, 132, (214, 26, 60))], lambda d: (filecard(d), d.rounded_rectangle((44, 420, 556, 580), 20, outline=(214, 26, 60), width=14))),
+            lambda: words('file', 600, 800, (244, 226, 184), [('POWER', 300, 370, 70, dark)], filecard), lambda: stamp('stamped', 'file', 'CHARM', 300, 502, 470, 146, (206, 22, 52), 5),
             lambda: words('board', 1200, 560, (38, 82, 66), [], board)]
     pids = 0
     for i in range(3):

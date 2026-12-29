@@ -99,7 +99,7 @@ for s in (1, -1):
 box('Crest', flat('CrestGold', 'e8b440', .5), (0, 6.4, -5.8), (2.2, 2.4, .16), .3); box('CrestIn', flat('CrestTeal', '186870', .6), (0, 6.4, -5.7), (1.7, 1.9, .16), .25)
 box('ExDesk', WOOD(), (0, 2.45, 0), (5.2, .24, 2.2), .06); box('ExFront', WOOD(), (0, 1.25, .75), (4.8, 2.3, .2), .04)
 for s in (1, -1): box('ExSide', WOOD(), (s * 2.3, 1.25, 0), (.2, 2.3, 1.8), .04)
-box('ExChair', flat('ChairRed', '7a1a26', .8), (0, 3.2, -2.75), (2.5, 4.4, .4), .18); lathe('LampB', mat('Brass', 'd8a848', rough=.3, metal=.6), (-2.0, 2.57, -.2), [(0, 0), (.4, 0), (.4, .1), (.07, .16), (.07, 1.1), (0, 1.1)], 20); lathe('LampS', mat('View_Lamp', '2e8c68', rough=.6), (-2.0, 3.55, -.2), [(.62, 0), (.3, .5), (0, .5)], 24)
+box('ExChair', flat('ChairRed', '7a1a26', .8), (0, 3.2, -2.75), (2.5, 4.4, .4), .18)
 for i, c in enumerate(('c8a060', 'e0c080', 'b88848')): box('Folders', flat('Fold' + c, c), (1.9, 2.63 + i * .11, -.3), (1.1, .1, 1.4), .02, rot=(0, i * 7 - 5, 0))
 plane('WallF', mat('Wall_plaster_plum'), (0, 4.75, 10.5), 13, 9.5, 'z', 6).scale = (-1, 1, 1)
 finish('Exam')
@@ -170,7 +170,7 @@ for s in (1, -1): box('PkS', BLACK(), (s * .4, .8, -.42), (.18, 1.3, .08), .03, 
 e = prop('Milk'); box('MkB', IVORY(), (0, .45, 0), (.6, .9, .6), .03, 1, e); box('MkL', flat('MilkBlue', '4aa0e0'), (0, .4, .01), (.61, .34, .61), .02, 1, e); box('MkT', IVORY(), (0, 1.05, 0), (.58, .34, .1), .03, 1, e)
 def sheet(n, tex, back='f4e2b8'): e = prop(n); box('ShB', flat('Sheet' + back, back), (0, 0, -.015), (1.24, 1.64, .03), .01, 1, e); plane('ShF', mat('Tx_' + tex, tex=tex, rough=.9), (0, 0, .012), 1.2, 1.6, 'z', None, e); return e
 sheet('Test', 'test', 'faf8ee'); sheet('File', 'file', 'c8a060'); sheet('Stamped', 'stamped', 'c8a060')
-e = prop('Stamp'); box('StB', WOOD(), (0, .16, 0), (1.05, .32, .5), .05, 3, e); lathe('StH', WOOD(), (0, .3, 0), [(.12, 0), (.1, .35), (.22, .55), (.2, .8), (0, .9)], 20, e)
+e = prop('Stamp'); box('StR', flat('StampInk', 'c01838', .5), (0, .035, 0), (1.0, .07, .4), .02, 1, e); box('StB', WOOD(), (0, .17, 0), (1.06, .2, .46), .05, 3, e); lathe('StC', flat('StampBrass', 'e0a83c', .35), (0, .26, 0), [(.2, 0), (.2, .05), (.12, .09), (0, .09)], 20, e); lathe('StH', flat('StampGrip', '2a1a18', .4), (0, .33, 0), [(.13, 0), (.1, .14), (.1, .5), (.15, .62), (.14, .72), (0, .76)], 20, e)
 e = prop('Tray'); box('TrB', flat('TrayTeal', '3c9aa0', .6), (0, .05, 0), (1.7, .1, 1.1), .05, 1, e); lathe('Bowl', IVORY(), (-.4, .1, 0), [(.16, 0), (.34, .22), (.3, .22), (0, .12)], 24, e); lathe('Soup', flat('Soup', 'e07a30'), (-.4, .24, 0), [(.31, 0), (0, .02)], 24, e); box('Bun', flat('Bun', 'd89a50'), (.38, .2, -.1), (.55, .26, .4), .12, 1, e, seg=4); lathe('Cup', flat('Cup', 'e8483c'), (.55, .1, .32), [(.1, 0), (.13, .34), (0, .3)], 18, e)
 e = prop('Van'); K = mat('VanBlack', '17181d', rough=.3, metal=.1); G = mat('VanGlass', '2a3340', rough=.12, metal=.3)          # drives towards +x
 box('VB', K, (-1.6, 3.0, 0), (9.6, 4.7, 3.5), .28, 3, e, seg=5); box('VN', K, (3.9, 1.75, 0), (2.4, 2.1, 3.4), .3, 3, e, seg=5); box('VW', G, (3.3, 3.7, 0), (.5, 1.7, 3.0), .1, 1, e, rot=(0, 0, 24)); box('VBum', BLACK(), (4.95, .95, 0), (.4, .5, 3.5), .1, 1, e); box('VSk', BLACK(), (-1, .75, 0), (10.6, .35, 3.4), .08, 1, e)
