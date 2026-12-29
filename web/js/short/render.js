@@ -111,7 +111,32 @@ export async function createFilm(canvas, W, H, { shots, captions, perform, MODEL
     if (nodes.WallF) nodes.WallF.visible = !!f.light?.front;
     for (const n of f.light?.hide ?? []) nodes[n].visible = false;
     for (const n of hidden) if (!(f.light?.hide ?? []).includes(n)) nodes[n].visible = true;
-    hidden = f.light?.hide ?? [];
+    hidden = f.light?.hide ?? []; effects(f.fx);
+  }
+  // Fire and steam: every puff has a birth time, so any frame can be drawn on its own. An emitter sits on a joint
+  // (in, at, dir in that joint's space) and puffs leave it, spread, rise and shrink.
+  const PUFFS = 700, puffs = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), new THREE.MeshBasicMaterial(), PUFFS); puffs.frustumCulled = false; scene.add(puffs);
+  const rnd = (k, s) => { const x = Math.sin(k * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); }, UP = new THREE.Vector3(0, 1, 0);
+  const RAMP = { fire: [[0, 1.5, 1.15, .5], [.2, 1.35, .68, .1], [.45, 1.15, .27, .02], [.75, .8, .07, .01], [1, .3, .02, .01]], steam: [[0, .95, .97, 1], [1, .85, .9, .95]] };
+  const m4 = new THREE.Matrix4(), at0 = new THREE.Vector3(), d0 = new THREE.Vector3(), vel = new THREE.Vector3(), pos = new THREE.Vector3(), q0 = new THREE.Quaternion(), sc = new THREE.Vector3(), colr = new THREE.Color();
+  function effects(list = []) {
+    let n = 0; scene.updateMatrixWorld();
+    list.forEach((e, ei) => {
+      const { t, rate = 90, life = .5, speed = 7, spread = .22, size = .42, rise = 4, from = 0, to = 1e9, kind = 'fire', stretch = 1.7, sway = .25 } = e, ramp = RAMP[kind];
+      const joint = nodes[e.in]; at0.set(...e.at); d0.set(...(e.dir ?? [0, 0, 1])); if (joint) { at0.applyMatrix4(joint.matrixWorld); d0.transformDirection(joint.matrixWorld); }
+      for (let k = Math.ceil((t - life) * rate); k <= t * rate && n < PUFFS; k++) {
+        const born = k / rate; if (born < from || born > to) continue;
+        const s = k + ei * 977, a = t - born, L = life * (.65 + .35 * rnd(s, 1)), p = a / L; if (p >= 1) continue;
+        const th = rnd(s, 2) * 6.283, r = spread * Math.sqrt(rnd(s, 3)), sp = speed * (.75 + .5 * rnd(s, 4));
+        vel.set(Math.cos(th) * r, Math.sin(th) * r, Math.sin(th * 2) * r).add(d0).normalize().multiplyScalar(sp * (1 - .45 * p));
+        pos.copy(vel).multiplyScalar(a); pos.y += rise * a * a; const w = sway * p; pos.x += w * Math.sin(born * 31 + a * 14); pos.z += w * Math.cos(born * 27 + a * 12); pos.add(at0);
+        vel.y += 2 * rise * a; const grow = Math.min(1, .22 + p * 2.6), sz = size * grow * (1 - p ** 2.2) * (.6 + .6 * rnd(s, 5)); if (sz < .01) continue;
+        q0.setFromUnitVectors(UP, vel.normalize()); sc.set(sz, sz * stretch, sz); m4.compose(pos, q0, sc); puffs.setMatrixAt(n, m4);
+        let i = 0; while (i < ramp.length - 2 && p > ramp[i + 1][0]) i++; const A = ramp[i], B = ramp[i + 1], f = Math.min(1, (p - A[0]) / (B[0] - A[0])), hue = .85 + .3 * rnd(s, 6);
+        colr.setRGB(A[1] + (B[1] - A[1]) * f, (A[2] + (B[2] - A[2]) * f) * hue, A[3] + (B[3] - A[3]) * f); puffs.setColorAt(n++, colr);
+      }
+    });
+    puffs.count = n; puffs.visible = n > 0; puffs.instanceMatrix.needsUpdate = true; if (puffs.instanceColor) puffs.instanceColor.needsUpdate = true;
   }
   let hidden = [];
   function pose(t) {
@@ -137,6 +162,8 @@ export async function createFilm(canvas, W, H, { shots, captions, perform, MODEL
   const v = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3(), fwd = new THREE.Vector3(), base = new THREE.Vector3(), aim = new THREE.Vector3();
   return {
     scene, camera, nodes,
+    /** Poses a frame without drawing it, for scripts/check-film.mjs. */
+    poseOnly(t) { const F = frame(t), c = F.cam; stage(F); camera.fov = c.fov; camera.clearViewOffset(); camera.up.set(0, 1, 0); camera.position.fromArray(c.pos); camera.lookAt(new THREE.Vector3(...c.look)); camera.rotateZ((c.roll ?? 0) * RAD); scene.updateMatrixWorld(); camera.updateMatrixWorld(); return F; },
     render(t, samples = 24, override) {
       const F = frame?.(t); F ? stage(F) : pose(t); caption(override ? -1 : t);
       const c = override ?? F?.cam ?? (shots.find(s => t < s.to) ?? shots.at(-1)).camera(t);

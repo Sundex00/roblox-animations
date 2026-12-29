@@ -36,6 +36,7 @@ A living-room set and three R6-style characters (Dad, Mom, Kid), rendered at 108
 | Cast (`blender/cast.py`) and its character sheet | `npm run cast:textures`, `npm run cast:model` |
 | School yard, exam room, hall, classroom, cafeteria, rooftop, props | `npm run school:textures`, `npm run school:model` |
 | Render a film without captions | `npm run short -- --film cast/sheet --out name` |
+| Find bodies inside each other, furniture or walls, and floating characters | `npm run check:film -- --film cast/sheet` |
 | Add captions and sound (Remotion) | `npm run captions -- --video a.mp4 --audio a.wav --words a.words.json --out b.mp4` |
 
 - A film exports `frame(t)`, which returns the set, light, camera, cast poses and props for that moment. Reusable poses and expressions: `web/js/short/poses.js`.

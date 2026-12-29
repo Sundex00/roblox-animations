@@ -56,9 +56,9 @@ def window(x, y, z, w, h, facing='z'):
     for s in (1, -1): f(s * w / 2, 0, .24, h + .24); f(0, s * h / 2, w + .24, .24)
     f(0, 0, d, h); f(0, h * .12, w, d)
 def desk(x, z, ry=0, w=2.5):
-    e = empty('Desk', P(x, 0, z), None, ry); box('DTop', WOOD(), (0, 2.3, 0), (w, .16, 1.5), .04, 3, e)
+    e = empty('Desk', P(x, 0, z), None, ry); box('DTop', WOOD(), (0, 2.76, 0), (w, .16, 1.5), .04, 3, e)
     for a in (1, -1):
-        for b in (.6, -.6): box('DLeg', METAL(), (a * (w / 2 - .15), 1.12, b), (.12, 2.24, .12), .03, 3, e)
+        for b in (.6, -.6): box('DLeg', METAL(), (a * (w / 2 - .15), 1.35, b), (.12, 2.7, .12), .03, 3, e)
     return e
 def chair(x, z, ry=0):
     e = empty('Chair_', P(x, 0, z), None, ry); m = flat('ChairBlue', '3c6fae', .6); box('CSeat', m, (0, 1.5, 0), (1.7, .16, 1.5), .06, 3, e); box('CBack', m, (0, 2.7, -.75), (1.7, 1.1, .14), .06, 3, e)
@@ -70,8 +70,8 @@ plane('Grass', mat('Floor_grass', tex='grass', rough=1, bump=.4), (0, 0, 0), 90,
 plane('Road', mat('Floor_asphalt', tex='asphalt', rough=.95, bump=.4), (0, .03, 9), 90, 12, 'y', 7)
 for i in range(-7, 8): box('Dash', flat('RoadLine', 'f0dc9a'), (i * 5, .05, 9), (2.4, .02, .22), 0)
 box('Kerb', mat('ConcreteB', tex='concrete', rough=.9), (0, .14, 2.8), (90, .28, .4), .05, 5)
-B = mat('Brick', tex='brick', rough=.95, bump=.6); box('Front', B, (0, 7, -17), (40, 14, 6), .02, 6); box('Porch', IVORY(), (0, 5.7, -13), (9, .7, 3), .08); box('Roofline', IVORY(), (0, 14.2, -17), (41, .8, 6.8), .1)
-for s in (1, -1): lathe('Column', IVORY(), (s * 3.7, 0, -12), [(.5, 0), (.5, .3), (.36, .4), (.34, 5), (.5, 5.2), (.5, 5.4)], 20); box('Door', flat('DoorTeal', '186870', .5), (s * 1.25, 2.4, -13.9), (2.4, 4.8, .25), .04); box('DGlass', mat('View_Glow', 'fff4d8', rough=1, glow=1), (s * 1.25, 3.2, -13.76), (1.4, 1.9, .06), .02); box('Handle', METAL(), (s * .28, 2.2, -13.7), (.1, .9, .12), .03)
+B = mat('Brick', tex='brick', rough=.95, bump=.6); box('Front', B, (0, 7, -17), (40, 14, 6), .02, 6); box('Porch', IVORY(), (0, 6.35, -13), (9, .6, 3), .08); box('Roofline', IVORY(), (0, 14.2, -17), (41, .8, 6.8), .1)
+for s in (1, -1): lathe('Column', IVORY(), (s * 3.7, 0, -12), [(.5, 0), (.5, .3), (.36, .4), (.34, 5.7), (.5, 5.9), (.5, 6.1)], 20); box('Door', flat('DoorTeal', '186870', .5), (s * 1.25, 2.4, -13.9), (2.4, 4.8, .25), .04); box('DGlass', mat('View_Glow', 'fff4d8', rough=1, glow=1), (s * 1.25, 3.2, -13.76), (1.4, 1.9, .06), .02); box('Handle', METAL(), (s * .28, 2.2, -13.7), (.1, .9, .12), .03)
 for i in range(3): box('Step', mat('ConcreteB'), (0, .14 + i * .0, -11.4 - i * .7), (8 - i, .28 + i * .22, .8), .03, 5)
 plane('Sign', mat('Sign', tex='sign', rough=.7), (0, 7.6, -13.9), 9, 1.8, 'z'); box('SignB', IVORY(), (0, 7.6, -14), (9.4, 2.2, .16), .04)
 for x in (-16, -12, -8, 8, 12, 16):
@@ -80,7 +80,7 @@ for x in (-16, -12, -8, 8, 12, 16):
         for dx, sx, sy in ((-1.15, .2, 3.4), (1.15, .2, 3.4), (0, .12, 3)): box('YFr', IVORY(), (x + dx, y, -13.88), (sx, sy, .22), .03)
         for dy in (1.6, -1.6, .2): box('YFr', IVORY(), (x, y + dy, -13.88), (2.6, .2 if dy != .2 else .12, .26), .03)
 LEAF = mat('Leaf', tex='leaf', rough=.9)
-for x, z, s in ((-9, -7, 1), (9.5, -6, 1.15), (-15, -3, 1.2), (16, -4, 1), (-7.5, -1, .8), (24, -8, 1.3), (-24, -8, 1.3)):
+for x, z, s in ((-9, -7, 1), (9.5, -6, 1.15), (-15, -3, 1.2), (16, -4, 1), (-11.5, 0, .8), (24, -8, 1.3), (-24, -8, 1.3)):
     lathe('Trunk', WOOD(), (x, 0, z), [(.5 * s, 0), (.34 * s, .8), (.3 * s, 4 * s)], 12)
     for a, b, c, r in ((0, 5.4, 0, 2), (1.2, 4.7, .5, 1.4), (-1.2, 4.8, -.3, 1.5), (.3, 6.8, 0, 1.4)):
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=r * s, location=P(x + a * s, b * s, z + c * s)); o = bpy.context.object; o.name = 'Crown'; o.data.materials.append(LEAF); o.data.shade_smooth()
@@ -122,14 +122,14 @@ finish('Hall')
 
 # ---------- classroom ----------
 begin()
-room('Class', 7.5, -7, 11, 9.5, 'plaster', 'floor', 9)
+room('Class', 7.5, -7, 26, 9.5, 'plaster', 'floor', 9)
 plane('Board', mat('Board_', tex='board', rough=.9), (0, 5.6, -6.88), 8, 3.7, 'z')
 for a, b, c, d in ((0, 1.95, 8.4, .24), (0, -1.95, 8.4, .24), (4.1, 0, .24, 4.1), (-4.1, 0, .24, 4.1)): box('BFrame', WOOD(), (a, 5.6 + b, -6.85), (c, d, .22), .04)
 for z in (-3.5, 1.5, 6.5): window(-7.4, 5.4, z, 3.4, 4.2, 'x')
 for z in range(3):
-    for x in (-1, 0, 1): desk(x * 3.05, z * 3.4 - 3.2, w=2.2); chair(x * 3.05, z * 3.4 - 4.6)
-box('Shelf', WOOD(), (6.6, 2.2, -3.5), (1.3, 4.4, 4), .05)
-for i in range(12): box('Bk', flat('Bk' + 'abcd'[i % 4], ('b8362f', 'e0a838', '2f6db3', '4c9c68')[i % 4]), (6.1, 3.0, -5.2 + i * .3), (.5, 1.1 + .1 * (i % 3), .24), .02)
+    for x in (-1, 0, 1): desk(x * 4.2, z * 3.8 - 3.6, w=2.6); chair(x * 4.2, z * 3.8 - 5.1)
+box('Shelf', WOOD(), (6.8, 2.2, -8.5), (1.3, 4.4, 4), .05)
+for i in range(12): box('Bk', flat('Bk' + 'abcd'[i % 4], ('b8362f', 'e0a838', '2f6db3', '4c9c68')[i % 4]), (6.1, 3.0, -10.2 + i * .3), (.5, 1.1 + .1 * (i % 3), .24), .02)
 finish('Class')
 
 # ---------- cafeteria ----------
@@ -138,8 +138,8 @@ room('Cafe', 9, -8, 10, 9.5, 'tile_wall', 'tile_cafe', 8)
 box('Stripe', flat('StripeTeal', '2c8088'), (0, 4.2, -7.94), (18, .5, .08), 0); box('Counter', METAL(), (0, 1.5, -6.6), (9, 3, 1.6), .06); box('Hatch', mat('View_Glow'), (0, 5.9, -7.9), (7, 2.6, .1), .02); box('Hood', METAL(), (0, 7.6, -7.2), (8, .8, 1.6), .06)
 for s in (1, -1): window(s * 7, 6.2, -7.9, 2.6, 3, 'z')
 for x, z in ((0, 0), (-6.2, -3), (6.2, -3)):
-    box('TTop', IVORY(), (x, 2.4, z), (5.4, .2, 2), .06)
-    for a in (1, -1): box('TLeg', METAL(), (x + a * 2.2, 1.2, z), (.24, 2.3, 1.4), .04)
+    box('TTop', IVORY(), (x, 2.75, z), (5.4, .2, 2), .06)
+    for a in (1, -1): box('TLeg', METAL(), (x + a * 2.2, 1.35, z), (.24, 2.65, 1.4), .04)
     for a in (1.75, -1.75): box('Bench', flat('BenchRed', 'cc4436', .6), (x, 1.4, z + a), (5.2, .2, .95), .06); box('BLeg', METAL(), (x, .7, z + a), (4, 1.3, .2), .04)
 finish('Cafe')
 
@@ -149,9 +149,14 @@ C = mat('Floor_concrete'); plane('RFloor', C, (0, 0, 1), 26, 20, 'y', 6)
 box('Parapet', mat('ConcreteB'), (0, .5, -8.6), (26, 1.0, .7), .06, 5)
 for i in range(27): box('Bar', METAL(), (-13 + i, 3.0, -8.6), (.09, 4.2, .09), .02, seg=1)
 for y in (1.4, 3.2, 5.05): box('RailB', METAL(), (0, y, -8.6), (26, .14, .14), .03)
-box('Hut', B, (-8.6, 4, -2.5), (6, 8, 7), .03, 6); box('HutTop', IVORY(), (-8.6, 8.2, -2.5), (6.6, .5, 7.6), .08); box('DoorHole', flat('HoleGlow', 'ffd890'), (-5.62, 2.65, -2.5), (.1, 5.1, 2.7), 0); box('DFrameT', IVORY(), (-5.55, 5.35, -2.5), (.3, .3, 3.3), .03)
-for s in (1, -1): box('DFrame', IVORY(), (-5.55, 2.65, -2.5 + s * 1.5), (.3, 5.3, .3), .03)
-box('WallLamp', mat('View_Glow'), (-5.4, 6.3, -2.5), (.4, .4, .9), .1)
+D0, D1, DH = -4.95, -.05, 6.1            # doorway: from z, to z, height
+for z0, z1, y0, y1 in ((-7, D0, 0, 8), (D1, 2, 0, 8), (D0, D1, DH, 8)): box('Hut', B, (-5.8, (y0 + y1) / 2, (z0 + z1) / 2), (.4, y1 - y0, z1 - z0), .02, 6)
+for z in (-6.8, 1.8): box('Hut', B, (-8.8, 4, z), (5.6, 8, .4), .02, 6)
+box('Hut', B, (-11.6, 4, -2.5), (.4, 8, 9), .02, 6); box('HutTop', IVORY(), (-8.7, 8.2, -2.5), (6.8, .5, 9.6), .08); IN = flat('HutIn', 'c89858', .9)
+box('HutIn', IN, (-8.7, 3.05, D0 - .1), (5.5, 6.1, .1), 0); box('HutIn', IN, (-8.7, 3.05, D1 + .1), (5.5, 6.1, .1), 0); box('HutIn', IN, (-8.7, DH + .1, -2.5), (5.5, .1, 5), 0); box('HutBack', mat('View_Glow'), (-11.3, 3.05, -2.5), (.1, 6.1, 5), 0)
+box('DFrameT', IVORY(), (-5.6, DH + .1, -2.5), (.4, .25, 5.3), .03)
+for z in (D0, D1): box('DFrame', IVORY(), (-5.6, DH / 2, z + (.1 if z == D1 else -.1)), (.4, DH, .22), .03)
+box('WallLamp', mat('View_Glow'), (-5.4, 7.0, -2.5), (.4, .4, .9), .1)
 box('Unit', mat('ConcreteB'), (7.5, 1.3, -5.5), (3.2, 2.6, 2.6), .08, 5); lathe('Fan', BLACK(), (7.5, 2.6, -5.5), [(1, 0), (1, .2), (0, .2)], 24)
 lathe('Tank', WOOD(), (10, 2.4, -1), [(1.7, 0), (1.7, 3.6), (0, 4.8)], 20)
 for a in (1, -1): box('TankLeg', METAL(), (10 + a, 1.2, -1), (.2, 2.4, .2), .02)
@@ -163,24 +168,19 @@ def prop(n): return empty('Prop_' + n, P(0, -50, 0))
 e = prop('Backpack'); R = flat('PackRed', 'd8483c', .8); box('PkB', R, (0, .75, 0), (1.35, 1.6, .7), .22, 3, e, seg=5); box('PkP', flat('PackDark', '9c2c28', .8), (0, .48, .4), (1.0, .8, .3), .12, 3, e); box('PkT', BLACK(), (0, 1.62, 0), (.4, .18, .1), .04, 1, e)
 for s in (1, -1): box('PkS', BLACK(), (s * .4, .8, -.42), (.18, 1.3, .08), .03, 1, e)
 e = prop('Milk'); box('MkB', IVORY(), (0, .45, 0), (.6, .9, .6), .03, 1, e); box('MkL', flat('MilkBlue', '4aa0e0'), (0, .4, .01), (.61, .34, .61), .02, 1, e); box('MkT', IVORY(), (0, 1.05, 0), (.58, .34, .1), .03, 1, e)
-def flame(n, c, s):
-    m = mat(n, '000000', rough=1); q = next(k for k in m.node_tree.nodes if k.type == 'BSDF_PRINCIPLED'); q.inputs['Emission Color'].default_value = (*c, 1); q.inputs['Emission Strength'].default_value = s; return m
-FO, FM, FI = flame('View_FireA', (1, .07, .004), 1.0), flame('View_FireB', (1, .24, .01), 1.1), flame('View_FireC', (1, .62, .09), 1.15)
-e = prop('Fire')          # points along +z; ragged tongues, red outside to yellow inside
-for i in range(34):
-    m, spread, ln = ((FO, 1.0, 3.0), (FM, .68, 2.5), (FI, .36, 1.7))[0 if i < 16 else 1 if i < 27 else 2]; th = i * 2.4; r = spread * (.35 + .65 * ((i * 7 % 16) / 16)); L = ln * rnd.uniform(.55, 1.05); w = .2 * rnd.uniform(.8, 1.3)
-    lock(f'Fl{i}', m, e, [(0, 0, 0), (r * .5 * math.sin(th), r * .5 * math.cos(th), L * .32), (r * .95 * math.sin(th + .3), r * .95 * math.cos(th + .3) + .08, L * .66), (r * .8 * math.sin(th + .9), r * .8 * math.cos(th + .9) + .32, L)], w, w * .8, (.3, 1, .02), 9, centre=(0, 0, L / 2))
 def sheet(n, tex, back='f4e2b8'): e = prop(n); box('ShB', flat('Sheet' + back, back), (0, 0, -.015), (1.24, 1.64, .03), .01, 1, e); plane('ShF', mat('Tx_' + tex, tex=tex, rough=.9), (0, 0, .012), 1.2, 1.6, 'z', None, e); return e
 sheet('Test', 'test', 'faf8ee'); sheet('File', 'file', 'c8a060'); sheet('Stamped', 'stamped', 'c8a060')
 e = prop('Stamp'); box('StB', WOOD(), (0, .16, 0), (1.05, .32, .5), .05, 3, e); lathe('StH', WOOD(), (0, .3, 0), [(.12, 0), (.1, .35), (.22, .55), (.2, .8), (0, .9)], 20, e)
 e = prop('Tray'); box('TrB', flat('TrayTeal', '3c9aa0', .6), (0, .05, 0), (1.7, .1, 1.1), .05, 1, e); lathe('Bowl', IVORY(), (-.4, .1, 0), [(.16, 0), (.34, .22), (.3, .22), (0, .12)], 24, e); lathe('Soup', flat('Soup', 'e07a30'), (-.4, .24, 0), [(.31, 0), (0, .02)], 24, e); box('Bun', flat('Bun', 'd89a50'), (.38, .2, -.1), (.55, .26, .4), .12, 1, e, seg=4); lathe('Cup', flat('Cup', 'e8483c'), (.55, .1, .32), [(.1, 0), (.13, .34), (0, .3)], 18, e)
 e = prop('Van'); K = mat('VanBlack', '17181d', rough=.3, metal=.1); G = mat('VanGlass', '2a3340', rough=.12, metal=.3)          # drives towards +x
-box('VB', K, (-.6, 2.5, 0), (7.6, 3.7, 3.5), .28, 3, e, seg=5); box('VN', K, (3.9, 1.75, 0), (2.4, 2.1, 3.4), .3, 3, e, seg=5); box('VW', G, (3.35, 3.35, 0), (.5, 1.3, 3.0), .1, 1, e, rot=(0, 0, 24)); box('VBum', BLACK(), (4.95, .95, 0), (.4, .5, 3.5), .1, 1, e); box('VSk', BLACK(), (0, .75, 0), (8.6, .35, 3.4), .08, 1, e)
+box('VB', K, (-1.6, 3.0, 0), (9.6, 4.7, 3.5), .28, 3, e, seg=5); box('VN', K, (3.9, 1.75, 0), (2.4, 2.1, 3.4), .3, 3, e, seg=5); box('VW', G, (3.3, 3.7, 0), (.5, 1.7, 3.0), .1, 1, e, rot=(0, 0, 24)); box('VBum', BLACK(), (4.95, .95, 0), (.4, .5, 3.5), .1, 1, e); box('VSk', BLACK(), (-1, .75, 0), (10.6, .35, 3.4), .08, 1, e)
 for s in (1, -1):
-    box('VSW', G, (2.0, 3.2, s * 1.74), (1.7, 1.2, .08), .05, 1, e); box('VStripe', flat('VanRed', 'd82c2c', .5), (-1.6, 2.0, s * 1.76), (4.8, .16, .04), 0, 1, e); box('VH', mat('View_Glow'), (5.1, 1.8, s * 1.15), (.12, .46, .7), .04, 1, e); box('VT', mat('View_Tail', 'ff2a1e', rough=1), (-4.42, 2.0, s * 1.4), (.1, .7, .3), .03, 1, e)
-    for x in (3.4, -2.9): o = lathe('Wheel', BLACK(), (x, .85, s * 1.62), [(0, -.3), (.6, -.3), (.85, -.22), (.85, .22), (.6, .3), (0, .3)], 28, e); o.rotation_euler = (math.pi / 2, 0, 0); o = lathe('Hub', METAL(), (x, .85, s * 1.66), [(0, -.32), (.4, -.32), (.4, .32), (0, .32)], 20, e); o.rotation_euler = (math.pi / 2, 0, 0)
+    box('VHole', flat('VanInside', '2a2224', 1), (-.75, 3.05, s * 1.76), (3.6, 4.1, .03), 0, 1, e); box('VStep', METAL(), (-.75, .92, s * 1.85), (3.5, .1, .3), .02, 1, e)
+    box('VSW', G, (2.2, 3.9, s * 1.74), (1.5, 1.3, .08), .05, 1, e); box('VStripe', flat('VanRed', 'd82c2c', .5), (-4.5, 2.0, s * 1.76), (3.6, .16, .04), 0, 1, e); box('VH', mat('View_Glow'), (5.1, 1.8, s * 1.15), (.12, .46, .7), .04, 1, e); box('VT', mat('View_Tail', 'ff2a1e', rough=1), (-6.42, 2.0, s * 1.4), (.1, .7, .3), .03, 1, e)
+    for x in (3.4, -4.6): o = lathe('Wheel', BLACK(), (x, .85, s * 1.62), [(0, -.3), (.6, -.3), (.85, -.22), (.85, .22), (.6, .3), (0, .3)], 28, e); o.rotation_euler = (math.pi / 2, 0, 0); o = lathe('Hub', METAL(), (x, .85, s * 1.66), [(0, -.32), (.4, -.32), (.4, .32), (0, .32)], 20, e); o.rotation_euler = (math.pi / 2, 0, 0)
 b = next(n for n in MATS['View_Tail'].node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Emission Color'].default_value = (1, .05, .03, 1); b.inputs['Emission Strength'].default_value = 1.5
-e = prop('RoofDoor'); box('RD', flat('DoorGrey', '5c6a78', .5), (0, 2.6, 1.3), (.18, 5.1, 2.6), .04, 3, e); box('RDh', METAL(), (.16, 2.5, 2.3), (.12, .2, .5), .03, 1, e)
+e = prop('VanDoor'); box('VDr', K, (0, 0, 0), (3.7, 4.2, .1), .06, 1, e, seg=3); box('VDs', flat('VanRed'  , 'd82c2c', .5), (0, -1.05, .06), (3.6, .16, .02), 0, 1, e); box('VDh', METAL(), (1.4, -.3, .08), (.5, .12, .08), .02, 1, e)
+e = prop('RoofDoor'); box('RD', flat('DoorGrey', '5c6a78', .5), (0, 3.02, 1.2), (.16, 5.95, 2.38), .04, 3, e); box('RDh', METAL(), (.14, 2.7, 2.1), (.12, .2, .5), .03, 1, e)
 glowfix()
 
 # ---------- fewer draw calls: join pieces that never move separately ----------

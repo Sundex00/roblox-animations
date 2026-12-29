@@ -10,8 +10,14 @@ const add = (a = [0, 0, 0], b = [0, 0, 0]) => a.map((v, i) => v + b[i]);
 /** Layer poses: joints add up, everything else is replaced. */
 export const mixIn = (...ps) => ps.reduce((o, p) => { const r = { ...o, ...p }; for (const j of ['Torso', 'Head', 'LeftArm', 'RightArm', 'LeftLeg', 'RightLeg']) if (o[j] && p[j]) r[j] = add(o[j], p[j]); return r; }, {});
 export const idle = (t, seed = 0) => ({ Torso: [1.2 * sin(t * 2.1 + seed), 0, 1.4 * sin(t * 1.4 + seed)], Head: [2 * sin(t * 1.7 + seed * 2), 5 * sin(t * .9 + seed), 2 * sin(t * 1.2 + seed)], LeftArm: [3 * sin(t * 1.9 + seed), 0, 5], RightArm: [-3 * sin(t * 1.9 + seed), 0, -5], LeftLeg: [0, 0, 1], RightLeg: [0, 0, -1] });
-export const walk = (t, rate = 1.9, amp = 34, seed = 0) => { const a = t * rate * PI + seed, s = sin(a); return { bob: .1 * abs(cos(a)), Torso: [4, 5 * s, 0], Head: [-3, -4 * s, 2 * s], LeftArm: [amp * s, 0, 4], RightArm: [-amp * s, 0, -4], LeftLeg: [-amp * s, 0, 0], RightLeg: [amp * s, 0, 0] }; };
-export const run = (t, seed = 0) => { const p = walk(t, 3.4, 58, seed); return { ...p, bob: p.bob * 2.4, Torso: [14, 0, 0], Head: [-9, 0, 0] }; };
+/** How far the hips sink so that a leg swung by this angle still touches the floor. */
+export const plant = deg => { const a = abs(deg) * PI / 180; return 2 * cos(a) + .5 * sin(a) - 2; };
+export const walk = (t, rate = 1.9, amp = 34, seed = 0) => { const a = t * rate * PI + seed, s = sin(a); return { bob: plant(amp * s) + .04 * abs(cos(a)), Torso: [4, 5 * s, 0], Head: [-3, -4 * s, 2 * s], LeftArm: [amp * s, 0, 4], RightArm: [-amp * s, 0, -4], LeftLeg: [-amp * s, 0, 0], RightLeg: [amp * s, 0, 0] }; };
+export const run = (t, seed = 0, amp = 46) => { const a = t * 3.2 * PI + seed, p = walk(t, 3.2, amp, seed); return { ...p, bob: plant(amp * sin(a)) + .16 * abs(cos(a)), Torso: [14, 0, 0], Head: [-9, 0, 0] }; };
+/** Steps driven by distance covered, so the feet never slide. power 1 = run, 0 = standing. */
+export const stride = (dist, power = 1, seed = 0) => { const a = dist / 2.5 * PI + seed, s = sin(a), amp = 46 * power; return { bob: plant(amp * s) + .16 * power * abs(cos(a)), Torso: [14 * power, 0, 0], Head: [-9 * power, 0, 0], LeftArm: [amp * s, 0, 5], RightArm: [-amp * s, 0, -5], LeftLeg: [-amp * s, 0, 0], RightLeg: [amp * s, 0, 0] }; };
+/** Down on both knees (k 0 to 1); legs fold back and the hips follow the floor. */
+export const kneel = (k = 1) => ({ bob: plant(88 * k), LeftLeg: [88 * k, 0, 0], RightLeg: [88 * k, 0, 0] });
 export const laugh = (t, seed = 0) => { const h = sin(t * 26 + seed); return { bob: .06 * max(0, h), Torso: [-7 + 4 * h, 0, 3 * sin(t * 3 + seed)], Head: [-10 + 5 * h, 6 * sin(t * 2 + seed), 4 * sin(t * 3 + seed)], LeftArm: [-38 + 5 * h, 0, -12], RightArm: [-38 - 5 * h, 0, 12], LeftLeg: [0, 0, 1], RightLeg: [0, 0, -1] }; };
 export const sit = { LeftLeg: [-88, -4, 0], RightLeg: [-88, 4, 0], LeftArm: [-32, 0, 3], RightArm: [-32, 0, -3], Torso: [0, 0, 0], Head: [0, 0, 0] };
 export const pray = { LeftArm: [-78, 0, -24], RightArm: [-78, 0, 24], Torso: [5, 0, 0], Head: [10, 0, 0] };
