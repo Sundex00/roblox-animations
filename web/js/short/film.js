@@ -24,7 +24,7 @@ export const shots = [
   { // Mom is done, Dad still laughing behind her
     from: 2.8, to: 4, camera(t) {
       const k = ease((t - 2.8) / 1.2);
-      return { hide: ['Kid'], pos: L3([3.75, 4.35, 5.3], [3.6, 4.35, 4.6], k), look: L3([1.0, 3.95, -1.7], [1.12, 3.95, -1.7], k), fov: 45, focus: 7, lens: .04 };
+      return { hide: ['Kid', 'Chair'], pos: L3([3.75, 4.35, 5.3], [3.6, 4.35, 4.6], k), look: L3([1.0, 3.95, -1.7], [1.12, 3.95, -1.7], k), fov: 45, focus: 7, lens: .04 };
     } },
 ];
 export const captions = [

@@ -101,7 +101,7 @@ export async function createFilm(canvas, W, H) {
     render(t, samples = 24, override) {
       pose(t); caption(override ? -1 : t);
       const c = override ?? (shots.find(s => t < s.to) ?? shots.at(-1)).camera(t);
-      for (const n in cast) cast[n].root.visible = !c.hide?.includes(n);
+      for (const n of ['Dad', 'Mom', 'Kid', 'Chair']) nodes[n].visible = !c.hide?.includes(n);
       camera.fov = c.fov; base.fromArray(c.pos); aim.fromArray(c.look);
       camera.up.set(0, 1, 0); camera.position.copy(base); camera.lookAt(aim); camera.rotateZ((c.roll ?? 0) * RAD); camera.updateMatrixWorld();
       camera.matrixWorld.extractBasis(right, up, fwd); right.multiplyScalar(1); up.multiplyScalar(1);
