@@ -1,7 +1,7 @@
 // Local server for web/. Swaps the Three.js CDN links for the copy in node_modules.
 import http from 'node:http'; import { readFile } from 'node:fs/promises'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.glb': 'model/gltf-binary' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.glb': 'model/gltf-binary', '.woff2': 'font/woff2', '.jpg': 'image/jpeg' };
 export const serve = (port = 0) => new Promise(done => {
   const s = http.createServer(async (q, r) => {
     let p = decodeURIComponent(new URL(q.url, 'http://x').pathname);

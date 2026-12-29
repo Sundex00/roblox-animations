@@ -1,0 +1,11 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Short renderer</title><style>body{margin:0;background:#111}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<canvas id="c"></canvas>
+<script type="module">
+import { createFilm } from './js/short/render.js';
+import { DURATION } from './js/short/film.js';
+const q = new URLSearchParams(location.search), c = document.getElementById('c');
+const film = await createFilm(c, +(q.get('w') ?? 540), +(q.get('h') ?? 960));
+window.film = film; window.shot = (t, n, cam) => { film.render(t, n, cam); return c.toDataURL('image/jpeg', .96); };
+film.render(0, 8); window.duration = DURATION;
+</script>

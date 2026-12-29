@@ -13,5 +13,23 @@ Blender builds the character, Three.js animates it, and the result is shared as 
 - **Add an animation:** add an entry to `web/js/clips.js`; its header explains the pose format.
 - **Rig:** 15 body parts with Roblox R15 names plus a root. 1 unit = 1 stud. Legs use IK. Face shapes: blink, open mouth.
 
+## Shorts (vertical story videos)
+
+A living-room set and three R6-style characters (Dad, Mom, Kid), rendered at 1080x1920 with captions.
+
+| Step | Command |
+| --- | --- |
+| Paint textures (clothes, hair, wood, fabric) | `npm run textures` |
+| Build the set and cast in Blender | `npm run short:model` |
+| Preview stills | `npm run short -- --stills 0.7,2.4 --size 540x960 --samples 8` |
+| Render the video to `out/short.mp4` | `npm run short` |
+
+- **Story, timing, cameras, captions, acting:** `web/js/short/film.js`
+- **Expressions:** `web/js/short/face.js` (mouth, eyes and brows are drawn live)
+- **Outfits and hair colours:** `blender/textures.py`; **hair shapes, props and room:** `blender/build_short.py`
+- Rendering averages `--samples` passes per frame for soft shadows and depth of field. More is smoother and slower; `--resume` continues a stopped render.
+
+Captions use Poppins (SIL Open Font License, `web/fonts/OFL.txt`).
+
 ## Setup on a new machine
-Needs Node 22+, ffmpeg, Blender 5.3 on the PATH, and `npm install`. Rendering also needs Playwright with Chromium.
+Needs Node 22+, ffmpeg, Blender 5.3 on the PATH, and `npm install`. Textures need Python with numpy and Pillow. Rendering also needs Playwright with Chromium.
