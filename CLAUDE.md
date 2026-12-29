@@ -14,7 +14,7 @@ See README.md for the commands.
 - Voice ID `pNInz6obpgDQGcFmaJgB`, model `eleven_turbo_v2_5`, default settings. Generate through the connected ElevenLabs tools.
 - Speed-up: `ffmpeg -i in.mp3 -af "aresample=44100:resampler=soxr,asetrate=44100*1.37,aresample=44100:resampler=soxr,loudnorm=I=-14:TP=-1.5" -ar 44100 out.wav`
 - Basis: the user's reference clip, same script regenerated. Adam needs 1.37x for tempo and 1.38x for pitch, so one plain speed-up explains both; Brian does not fit (1.42x / 1.67x). Target pace about 250 words per minute.
-- Status: awaiting the user's approval by ear.
+- Status: approved by the user on 2026-12-29. Use this voice for the official short.
 - Check that their ElevenLabs plan allows commercial use before publishing (free plan as of 2026-12-29).
 - Order: voice first, then divide the ElevenLabs word timings by 1.37, then animate and caption to them.
 
