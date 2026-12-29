@@ -4,13 +4,13 @@ import { createRequire } from 'node:module'; import { mkdir, writeFile, rename, 
 import { execFile } from 'node:child_process'; import { promisify, parseArgs } from 'node:util'; import path from 'node:path'; import { serve } from './serve.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright'), run = promisify(execFile);
 const { values: o } = parseArgs({ options: { size: { type: 'string', default: '1080x1920' }, fps: { type: 'string', default: '30' }, samples: { type: 'string', default: '24' },
-  stills: { type: 'string' }, cam: { type: 'string' }, workers: { type: 'string', default: '3' }, out: { type: 'string', default: 'short' }, resume: { type: 'boolean', default: false } } });
+  stills: { type: 'string' }, cam: { type: 'string' }, workers: { type: 'string', default: '3' }, out: { type: 'string', default: 'short' }, film: { type: 'string', default: 'short/film' }, resume: { type: 'boolean', default: false } } });
 const [W, H] = o.size.split('x').map(Number), OUT = path.resolve(import.meta.dirname, '../out'), dir = path.join(OUT, o.out + '-frames'); await mkdir(dir, { recursive: true });
 const server = await serve(), browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try {
   const open = async () => {
     const p = await browser.newPage({ viewport: { width: W, height: H } }); p.on('pageerror', e => console.error('page error:', e.message)); p.on('console', m => m.type() === 'error' && console.error(m.text()));
-    await p.goto(`http://127.0.0.1:${server.address().port}/short.html?w=${W}&h=${H}`); await p.waitForFunction('window.duration', null, { timeout: 90000 }); return p;
+    await p.goto(`http://127.0.0.1:${server.address().port}/short.html?w=${W}&h=${H}&film=${o.film}`); await p.waitForFunction('window.duration', null, { timeout: 90000 }); return p;
   };
   const first = await open(), fps = +o.fps, times = o.stills ? o.stills.split(',').map(Number) : Array.from({ length: Math.round(await first.evaluate('duration') * fps) }, (_, i) => i / fps);
   const pages = [first, ...await Promise.all(Array.from({ length: Math.min(+o.workers, times.length) - 1 }, open))], start = Date.now(); let next = 0;

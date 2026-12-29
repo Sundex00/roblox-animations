@@ -3,14 +3,24 @@ import * as THREE from 'three';
 const S = 1000, W = 1366, H = 1000, INK = '#060505';
 const X = x => W / 2 + x * S, Y = y => (1.06 - y) * S;
 
-/** f: { open 0-1, smile -1..1, width, eyes 0-1, closed 'arc'|'flat', brow null|{ y, tilt }, look [x, y] } */
+function heart(g, x, y, r, color) {
+  g.save(); g.fillStyle = color; g.beginPath(); g.moveTo(x, y + r); g.bezierCurveTo(x - r * 1.7, y - r * .1, x - r * .8, y - r * 1.4, x, y - r * .45); g.bezierCurveTo(x + r * .8, y - r * 1.4, x + r * 1.7, y - r * .1, x, y + r); g.fill(); g.restore();
+}
+/** f: { open 0-1, smile -1..1, width, eyes 0-1, closed 'arc'|'flat', brow null|{ y, tilt }, look [x, y],
+ *  lashes, blush '#rgb', freckles, charm '#rgb' (heart in each eye), none (blank) } */
 function draw(g, f) {
-  g.clearRect(0, 0, W, H);
+  g.clearRect(0, 0, W, H); if (f.none) return;
   g.strokeStyle = g.fillStyle = INK; g.lineCap = g.lineJoin = 'round';
   const [lx, ly] = f.look ?? [0, 0], eyes = f.eyes ?? 1;
   for (const s of [-1, 1]) {
+    if (f.blush) { g.save(); g.globalAlpha = .5; g.filter = `blur(${.02 * S}px)`; g.fillStyle = f.blush; g.beginPath(); g.ellipse(X(s * .36), Y(.5), .085 * S, .045 * S, 0, 0, 7); g.fill(); g.restore(); }
+    if (f.freckles) { g.save(); g.fillStyle = f.freckles; for (const [a, b] of [[.27, .53], [.33, .505], [.38, .54]]) { g.beginPath(); g.arc(X(s * a), Y(b), .013 * S, 0, 7); g.fill(); } g.restore(); }
     const ex = X(s * .2 + lx), ey = Y(.685 + ly);
-    if (eyes > .3) { g.beginPath(); g.ellipse(ex, ey, .062 * S, .098 * S * eyes, 0, 0, 7); g.fill(); }
+    if (eyes > .3) { g.beginPath(); g.ellipse(ex, ey, .062 * S, .098 * S * eyes, 0, 0, 7); g.fill();
+      if (f.lashes) { g.lineWidth = .026 * S; g.beginPath(); for (const [a, b] of [[.03, .085], [.05, .055]]) { g.moveTo(ex + s * a * S, ey - b * S * eyes); g.lineTo(ex + s * (a + .06) * S, ey - (b + .035) * S * eyes); } g.stroke(); }
+      if (f.charm) heart(g, ex, ey + .005 * S, .05 * S, f.charm);
+      else if (f.shine) { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(ex - .018 * S, ey - .045 * S * eyes, .016 * S, .022 * S * eyes, 0, 0, 7); g.fill(); g.fillStyle = INK; }
+    }
     else {
       g.lineWidth = .04 * S; g.beginPath(); g.moveTo(ex - .1 * S, ey - .012 * S);
       const dip = f.closed === 'arc' ? .075 : .012; g.quadraticCurveTo(ex, ey + dip * S, ex + .1 * S, ey - .012 * S); g.stroke();

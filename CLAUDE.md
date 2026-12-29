@@ -19,3 +19,7 @@ See README.md for the commands.
 - Order: voice first, then divide the ElevenLabs word timings by 1.37, then animate and caption to them.
 
 **Captions: made with Remotion**, over a caption-free Three.js render. Not installed yet.
+
+**Cast for the official short** (awaiting the user's approval): Remy, Ivy, Bram, Holt, Pia, Agent. Built by `npm run cast:textures`, then `npm run cast:model`; character sheet: `npm run short -- --film cast/sheet --stills 0,1,2 --out cast`.
+
+**This repo is public.** The script and voice files stay in `out/` (not tracked) until the user agrees to publish them.

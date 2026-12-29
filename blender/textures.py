@@ -144,7 +144,7 @@ def stitch(c, pts, color=(205, 160, 92)):
                 a, b = i / n, (i + .6) / n; d.line([(s * (x0 + (x1 - x0) * k), s * (y0 + (y1 - y0) * k)) for k in (a, b)], fill=255, width=int(.012 * s))
     paint(c, (10, 12, 20), lambda d, s: d.line([(x * s, (y + .012) * s) for x, y in pts], fill=255, width=int(.03 * s)), 2, .5); paint(c, color, f)
 
-def atlas(name, shirt, pants, shoe, hand=1.58, shoe_y=1.62, torso=None, cuff=None, sole=(225, 220, 210), ankle=None):
+def atlas(name, shirt, pants, shoe, hand=1.58, shoe_y=1.62, torso=None, cuff=None, sole=(225, 220, 210), ankle=None, skin=SKIN, arm=None, leg=None):
     A = np.zeros((AH, AW, 3), np.float32); cell = lambda p, f: A[CELLS[p, f][1]:CELLS[p, f][1] + CELLS[p, f][3], CELLS[p, f][0]:CELLS[p, f][0] + CELLS[p, f][2]]
     for (p, f), (_, _, w, h) in CELLS.items():
         c = cell(p, f)
@@ -152,7 +152,7 @@ def atlas(name, shirt, pants, shoe, hand=1.58, shoe_y=1.62, torso=None, cuff=Non
         else: c[:] = shirt(h, w)
         folds(c, .07)
         if f in ('top', 'bottom'):
-            if (p, f) == ('arm', 'bottom'): c[:] = SKIN
+            if (p, f) == ('arm', 'bottom'): c[:] = skin
             if (p, f) == ('leg', 'bottom'):
                 c[:] = shoe; edges(c, .5, .2)
                 paint(c, sole, lambda d, s: d.rounded_rectangle((.03 * s, .84 * s, .97 * s, .99 * s), .06 * s, fill=255))
@@ -165,13 +165,15 @@ def atlas(name, shirt, pants, shoe, hand=1.58, shoe_y=1.62, torso=None, cuff=Non
             if f in ('left', 'right'): edges(c, .34, .22)
             else: edges(c, .3)
         if p == 'arm':
+            if arm: arm(c, f)
             edges(c, .3); y0 = int(hand * S)
             if cuff: cuff(c, hand)
-            c[y0:] = SKIN; paint(c, (120, 60, 30), lambda d, s: d.rectangle((0, hand * s, s, (hand + .05) * s), fill=255), 9, .55); c[:y0] = c[:y0]
+            c[y0:] = skin; paint(c, (120, 60, 30), lambda d, s: d.rectangle((0, hand * s, s, (hand + .05) * s), fill=255), 9, .55); c[:y0] = c[:y0]
             y, x = grid(2 * S, S); c[y0:] *= (1 - .10 * smooth(1.8 * S, 2 * S, y[y0:]))[..., None]
         if p == 'leg':
+            if leg: leg(c, f)
             if f in ('left', 'right'): c *= .9
-            stitch(c, [(.06, 0), (.06, 1.55)], tuple(np.clip(c[200, 260] * 1.45, 0, 255))) if f == 'front' else None
+            if not leg: stitch(c, [(.06, 0), (.06, 1.55)], tuple(np.clip(c[200, 260] * 1.45, 0, 255))) if f == 'front' else None
             edges(c, .34); y0 = int(shoe_y * S)
             paint(c, (0, 0, 0), lambda d, s: d.rectangle((0, (shoe_y - .07) * s, s, shoe_y * s), fill=255), 10, .5)
             c[y0:] = shoe; paint(c, tuple(min(255, v + 45) for v in shoe), lambda d, s: d.rectangle((.1 * s, (shoe_y + .05) * s, .9 * s, (shoe_y + .09) * s), fill=255), 8, .7)

@@ -9,6 +9,8 @@
     "check": "node scripts/check.mjs",
     "textures": "python3 blender/textures.py",
     "short:model": "blender -b --factory-startup --python-exit-code 1 -P blender/build_short.py",
+    "cast:textures": "python3 blender/cast_textures.py",
+    "cast:model": "blender -b --factory-startup --python-exit-code 1 -P blender/build_cast.py",
     "short": "node scripts/render-short.mjs"
   },
   "keywords": [],

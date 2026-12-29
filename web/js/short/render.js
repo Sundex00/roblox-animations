@@ -5,18 +5,18 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { makeFace } from './face.js';
-import { shots, captions, perform } from './film.js';
 
 const RAD = Math.PI / 180;
 const halton = (i, b) => { let f = 1, r = 0; for (; i > 0; i = Math.floor(i / b)) { f /= b; r += f * (i % b); } return r; };
 const VS = 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 
-export async function createFilm(canvas, W, H) {
+/** film: { shots, captions, perform, MODEL?, CAST?, LAMP? } - see film.js */
+export async function createFilm(canvas, W, H, { shots, captions, perform, MODEL = 'short', CAST = ['Dad', 'Mom', 'Kid'], LAMP = [-6.1, 5.6, -4.2] }) {
   const renderer = new THREE.WebGLRenderer({ canvas, preserveDrawingBuffer: true });
   renderer.setSize(W, H, false); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.BasicShadowMap;      // the averaging does the softening
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#bfe3f2');
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .2;
-  const gltf = await new GLTFLoader().loadAsync(new URL('../../models/short.glb', import.meta.url).href);
+  const gltf = await new GLTFLoader().loadAsync(new URL(`../../models/${MODEL}.glb`, import.meta.url).href);
   scene.add(gltf.scene);
   const nodes = {};
   const matte = new Map();                         // surfaces with no visible gloss use a cheaper material
@@ -44,7 +44,7 @@ export async function createFilm(canvas, W, H) {
     };
   });
   const cast = {};
-  for (const n of ['Dad', 'Mom', 'Kid']) cast[n] = { root: nodes[n], y: nodes[n].position.y, face: makeFace(nodes[n + '_Face']), j: j => nodes[`${n}_${j}`] };
+  for (const n of CAST) cast[n] = { root: nodes[n], y: nodes[n].position.y, face: makeFace(nodes[n + '_Face']), j: j => nodes[`${n}_${j}`] };
 
   const light = (color, size, extent) => {
     const l = new THREE.DirectionalLight(color, 1); l.castShadow = true; l.shadow.mapSize.set(size, size);
@@ -53,7 +53,7 @@ export async function createFilm(canvas, W, H) {
   };
   const sun = light('#ffe9c8', 2048, 11), sky = light('#fff0dc', 1024, 11);
   scene.add(new THREE.HemisphereLight('#fff3e0', '#d08a55', .95));
-  const lamp = new THREE.PointLight('#ffcf8a', 9, 9, 2); lamp.position.set(-6.1, 5.6, -4.2); scene.add(lamp);
+  const lamp = new THREE.PointLight('#ffcf8a', 9, 9, 2); if (LAMP) { lamp.position.set(...LAMP); scene.add(lamp); }
 
   const camera = new THREE.PerspectiveCamera(40, W / H, .3, 60);
   const opt = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
@@ -101,7 +101,7 @@ export async function createFilm(canvas, W, H) {
     render(t, samples = 24, override) {
       pose(t); caption(override ? -1 : t);
       const c = override ?? (shots.find(s => t < s.to) ?? shots.at(-1)).camera(t);
-      for (const n of ['Dad', 'Mom', 'Kid', 'Chair']) nodes[n].visible = !c.hide?.includes(n);
+      for (const n of [...CAST, 'Chair']) if (nodes[n]) nodes[n].visible = !c.hide?.includes(n);
       camera.fov = c.fov; base.fromArray(c.pos); aim.fromArray(c.look);
       camera.up.set(0, 1, 0); camera.position.copy(base); camera.lookAt(aim); camera.rotateZ((c.roll ?? 0) * RAD); camera.updateMatrixWorld();
       camera.matrixWorld.extractBasis(right, up, fwd); right.multiplyScalar(1); up.multiplyScalar(1);
