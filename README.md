@@ -29,7 +29,20 @@ A living-room set and three R6-style characters (Dad, Mom, Kid), rendered at 108
 - **Outfits and hair colours:** `blender/textures.py`; **hair shapes, props and room:** `blender/build_short.py`
 - Rendering averages `--samples` passes per frame for soft shadows and depth of field. More is smoother and slower; `--resume` continues a stopped render.
 
+### Longer shorts: school sets, own cast, voice-over
+
+| Step | Command |
+| --- | --- |
+| Cast (`blender/cast.py`) and its character sheet | `npm run cast:textures`, `npm run cast:model` |
+| School yard, exam room, hall, classroom, cafeteria, rooftop, props | `npm run school:textures`, `npm run school:model` |
+| Render a film without captions | `npm run short -- --film cast/sheet --out name` |
+| Add captions and sound (Remotion) | `npm run captions -- --video a.mp4 --audio a.wav --words a.words.json --out b.mp4` |
+
+- A film exports `frame(t)`, which returns the set, light, camera, cast poses and props for that moment. Reusable poses and expressions: `web/js/short/poses.js`.
+- `--film private/...` loads from `web/private/`, which is not tracked: unpublished stories go there.
+- `words.json` is a list of `[speaker, word, start, end]` in seconds.
+
 Captions use Poppins (SIL Open Font License, `web/fonts/OFL.txt`).
 
 ## Setup on a new machine
-Needs Node 22+, ffmpeg, Blender 5.3 on the PATH, and `npm install`. Textures need Python with numpy and Pillow. Rendering also needs Playwright with Chromium.
+Needs Node 22+, ffmpeg, Blender 5.3 on the PATH, `npm install`, and `npm install --prefix captions` for captions. Textures need Python with numpy and Pillow. Rendering also needs Playwright with Chromium.

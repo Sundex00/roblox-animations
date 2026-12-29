@@ -7,7 +7,7 @@ function heart(g, x, y, r, color) {
   g.save(); g.fillStyle = color; g.beginPath(); g.moveTo(x, y + r); g.bezierCurveTo(x - r * 1.7, y - r * .1, x - r * .8, y - r * 1.4, x, y - r * .45); g.bezierCurveTo(x + r * .8, y - r * 1.4, x + r * 1.7, y - r * .1, x, y + r); g.fill(); g.restore();
 }
 /** f: { open 0-1, smile -1..1, width, eyes 0-1, closed 'arc'|'flat', brow null|{ y, tilt }, look [x, y],
- *  lashes, blush '#rgb', freckles, charm '#rgb' (heart in each eye), none (blank) } */
+ *  frown (open mouth turns down), lashes, blush '#rgb', freckles, charm '#rgb' (heart in each eye), none (blank) } */
 function draw(g, f) {
   g.clearRect(0, 0, W, H); if (f.none) return;
   g.strokeStyle = g.fillStyle = INK; g.lineCap = g.lineJoin = 'round';
@@ -38,6 +38,10 @@ function draw(g, f) {
     const h = open * .29 * S, top = my - .035 * S;
     g.moveTo(mx - w, top); g.quadraticCurveTo(mx, top + .012 * S, mx + w, top);
     g.bezierCurveTo(mx + w * 1.02, top + h * .75, mx + w * .55, top + h, mx, top + h); g.bezierCurveTo(mx - w * .55, top + h, mx - w * 1.02, top + h * .75, mx - w, top);
+    if (f.frown) {                                                        // upside-down D: fear, pleading, anger
+      const b = top + h; g.beginPath(); g.moveTo(mx - w, b); g.quadraticCurveTo(mx, b - .03 * S, mx + w, b);
+      g.bezierCurveTo(mx + w * 1.02, b - h * .75, mx + w * .55, top, mx, top); g.bezierCurveTo(mx - w * .55, top, mx - w * 1.02, b - h * .75, mx - w, b);
+    }
     g.closePath(); g.fillStyle = '#f5140c'; g.fill(); g.stroke();
   }
 }

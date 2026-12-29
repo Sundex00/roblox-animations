@@ -11,7 +11,10 @@
     "short:model": "blender -b --factory-startup --python-exit-code 1 -P blender/build_short.py",
     "cast:textures": "python3 blender/cast_textures.py",
     "cast:model": "blender -b --factory-startup --python-exit-code 1 -P blender/build_cast.py",
-    "short": "node scripts/render-short.mjs"
+    "school:textures": "python3 blender/school_textures.py",
+    "school:model": "blender -b --factory-startup --python-exit-code 1 -P blender/build_school.py",
+    "short": "node scripts/render-short.mjs",
+    "captions": "node captions/render.mjs"
   },
   "keywords": [],
   "author": "",

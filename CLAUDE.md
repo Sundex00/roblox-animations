@@ -16,11 +16,11 @@ See README.md for the commands.
 - Basis: the user's reference clip, same script regenerated. Adam needs 1.37x for tempo and 1.38x for pitch, so one plain speed-up explains both; Brian does not fit (1.42x / 1.67x). Target pace about 250 words per minute.
 - Status: approved by the user on 2026-12-29. Use this voice for the official short.
 - Plan: Creator since 2026-12-29, which includes commercial use. The official voice-over was recorded after the upgrade.
-- Other voices in the official short: Ivy = Jessica `cgSgspJ2msm6clMCkdW9` at 1.12x, agent = Brian `nPczCjzI2devNBz1zQrb` at 1.0x (awaiting the user's approval).
+- Other voices in the official short: Ivy = Jessica `cgSgspJ2msm6clMCkdW9` at 1.12x, agent = Brian `nPczCjzI2devNBz1zQrb` at 1.0x (approved: the user chose version A).
 - Order: voice first, then divide the ElevenLabs word timings by 1.37, then animate and caption to them.
 
-**Captions: made with Remotion**, over a caption-free Three.js render. Not installed yet.
+**Captions: made with Remotion** (`captions/`), over a caption-free Three.js render: `npm run captions -- --video … --audio … --words … --out …`. Word colours: narrator white, Ivy pink, agent red capitals.
 
-**Cast for the official short** (awaiting the user's approval): Remy, Ivy, Bram, Holt, Pia, Agent. Built by `npm run cast:textures`, then `npm run cast:model`; character sheet: `npm run short -- --film cast/sheet --stills 0,1,2 --out cast`.
+**Cast for the official short** (approved): Remy, Ivy, Bram, Holt, Pia, Agent. Built by `npm run cast:textures`, then `npm run cast:model`; character sheet: `npm run short -- --film cast/sheet --stills 0,1,2 --out cast`.
 
-**This repo is public.** The script and voice files stay in `out/` (not tracked) until the user agrees to publish them.
+**This repo is public.** The script and voice files stay in `out/`, and the story's film in `web/private/` (neither is tracked), until the user agrees to publish them.

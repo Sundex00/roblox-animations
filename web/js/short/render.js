@@ -11,13 +11,14 @@ const halton = (i, b) => { let f = 1, r = 0; for (; i > 0; i = Math.floor(i / b)
 const VS = 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 
 /** film: { shots, captions, perform, MODEL?, CAST?, LAMP? } - see film.js */
-export async function createFilm(canvas, W, H, { shots, captions, perform, MODEL = 'short', CAST = ['Dad', 'Mom', 'Kid'], LAMP = [-6.1, 5.6, -4.2] }) {
+export async function createFilm(canvas, W, H, { shots, captions, perform, MODEL = 'short', CAST = ['Dad', 'Mom', 'Kid'], LAMP = [-6.1, 5.6, -4.2], CLONES = {}, frame, ROOMS = {} }) {
   const renderer = new THREE.WebGLRenderer({ canvas, preserveDrawingBuffer: true });
   renderer.setSize(W, H, false); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.BasicShadowMap;      // the averaging does the softening
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#bfe3f2');
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .2;
   const gltf = await new GLTFLoader().loadAsync(new URL(`../../models/${MODEL}.glb`, import.meta.url).href);
   scene.add(gltf.scene);
+  for (const [n, from] of Object.entries(CLONES)) { const o = gltf.scene.getObjectByName(from).clone(true); o.traverse(c => { c.name = c.name.replace(from, n); }); gltf.scene.add(o); }
   const nodes = {};
   const matte = new Map();                         // surfaces with no visible gloss use a cheaper material
   gltf.scene.traverse(o => {
@@ -29,9 +30,19 @@ export async function createFilm(canvas, W, H, { shots, captions, perform, MODEL
     }
     if (!o.isMesh) return;
     const name = o.name;
-    o.receiveShadow = true; o.castShadow = !/^(Wall|Floor|View|Rug|LampShade)|_Face/.test(name);
+    o.receiveShadow = true; o.castShadow = !/^(Wall|Floor|View|Rug|LampShade|Grass|Path|Road)|_Face/.test(name);
     for (const k of ['map', 'normalMap']) if (o.material[k]) o.material[k].anisotropy = 2;
     if (/^(Curtain|Wall)/.test(name)) o.material.side = THREE.DoubleSide;
+  });
+  // Rooms listed by the film get the same corner shading, with their own dimensions [half width, back z, height].
+  for (const [set, [x, z, y]] of Object.entries(ROOMS)) nodes['Set_' + set].traverse(o => {
+    if (!o.isMesh || !/^(Wall|Floor)/.test(o.name)) return;
+    const m = o.material = o.material.clone(); m.side = THREE.DoubleSide;
+    m.onBeforeCompile = s => {
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRoom;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRoom = (modelMatrix * vec4(position, 1.)).xyz;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRoom;\nfloat nearPlane(float d){ return d < .02 ? 1. : 1. - .34 * exp(-d / .75); }')
+        .replace('#include <color_fragment>', `#include <color_fragment>\ndiffuseColor.rgb *= nearPlane(vRoom.x + ${x.toFixed(2)}) * nearPlane(${x.toFixed(2)} - vRoom.x) * nearPlane(vRoom.z - (${z.toFixed(2)})) * nearPlane(vRoom.y) * nearPlane(${y.toFixed(2)} - vRoom.y);`);
+    }; m.customProgramCacheKey = () => 'room' + set;
   });
   // Room corners gather shade: darken the shell near where its planes meet.
   for (const n of ['Wall', 'Floor', 'Ceiling']) gltf.scene.traverse(o => {
@@ -52,8 +63,8 @@ export async function createFilm(canvas, W, H, { shots, captions, perform, MODEL
     l.shadow.bias = -.0005; l.shadow.normalBias = .025; l.target.position.set(0, 2, -1); scene.add(l, l.target); return l;
   };
   const sun = light('#ffe9c8', 2048, 11), sky = light('#fff0dc', 1024, 11);
-  scene.add(new THREE.HemisphereLight('#fff3e0', '#d08a55', .95));
-  const lamp = new THREE.PointLight('#ffcf8a', 9, 9, 2); if (LAMP) { lamp.position.set(...LAMP); scene.add(lamp); }
+  const hemi = new THREE.HemisphereLight('#fff3e0', '#d08a55', .95), lamp2 = new THREE.PointLight('#fff', 0, 30, 1.6); scene.add(hemi, lamp2);
+  const lamp = new THREE.PointLight('#ffcf8a', 9, 9, 2); if (LAMP) lamp.position.set(...LAMP); else lamp.intensity = 0; scene.add(lamp);
 
   const camera = new THREE.PerspectiveCamera(40, W / H, .3, 60);
   const opt = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
@@ -63,18 +74,46 @@ export async function createFilm(canvas, W, H, { shots, captions, perform, MODEL
   const text = document.createElement('canvas'); text.width = W; text.height = H; const g = text.getContext('2d');
   const textMap = new THREE.CanvasTexture(text);
   await new FontFace('Poppins', `url(${new URL('../../fonts/poppins-latin-700-normal.woff2', import.meta.url)})`, { weight: '700' }).load().then(f => document.fonts.add(f));
-  const grade = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { t: { value: sum.texture }, c: { value: textMap }, e: { value: 1 } }, vertexShader: VS, depthTest: false, fragmentShader: `
-    varying vec2 v; uniform sampler2D t, c; uniform float e;
+  const grade = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { t: { value: sum.texture }, c: { value: textMap }, e: { value: 1 }, tint: { value: new THREE.Vector3(1.02, 1, 1) }, sat: { value: 1.1 }, vig: { value: 1 }, fade: { value: 0 } }, vertexShader: VS, depthTest: false, fragmentShader: `
+    varying vec2 v; uniform sampler2D t, c; uniform float e, sat, vig, fade; uniform vec3 tint;
     void main(){
       vec3 x = texture2D(t, v).rgb * e;
-      x = mix(vec3(dot(x, vec3(.2126, .7152, .0722))), x, 1.1) * vec3(1.02, 1., 1.);
+      x = mix(vec3(dot(x, vec3(.2126, .7152, .0722))), x, sat) * tint;
       x = max(x, 0.); x = mix(x, 1. - .32 * exp(-(x - .68) / .32), step(.68, x));          // soft highlight shoulder
       x = mix(x * 12.92, 1.055 * pow(max(x, vec3(1e-5)), vec3(1. / 2.4)) - .055, step(.0031308, x));
       x = mix(x, x * x * (3. - 2. * x), .22);                                               // contrast
-      vec2 q = v - .5; x *= 1. - .22 * dot(q, q) * 1.6; x *= 1. - .3 * smoothstep(.88, 1., v.y);
+      vec2 q = v - .5; x *= 1. - .35 * vig * dot(q, q); x *= 1. - .3 * smoothstep(.88, 1., v.y); x *= 1. - fade;
       vec4 s = texture2D(c, v); gl_FragColor = vec4(mix(x, s.rgb / max(s.a, 1e-4), s.a), 1.);
     }` }));
 
+  // ---- films that describe whole frames: { set, light, cam, cast, props } ----
+  const sets = Object.keys(nodes).filter(n => n.startsWith('Set_')), propNames = Object.keys(nodes).filter(n => /^Prop_[A-Za-z0-9]+$/.test(n));
+  const LIGHT = { sun: '#ffe9c8', sunI: 1.95, from: [4.5, 11, 9.5], soft: 4.2, sky: '#fff0dc', skyI: 2.1, hemi: ['#fff3e0', '#d08a55', .95], bg: '#bfe3f2', env: .2, exp: 1, tint: [1.02, 1, 1], sat: 1.1, vig: 1, lamps: [], hide: [] };
+  let lit = LIGHT;
+  function stage(f) {
+    for (const n of sets) nodes[n].visible = n === 'Set_' + f.set;
+    lit = { ...LIGHT, ...f.light }; sun.color.set(lit.sun); sky.color.set(lit.sky); hemi.color.set(lit.hemi[0]); hemi.groundColor.set(lit.hemi[1]); hemi.intensity = lit.hemi[2]; scene.background.set(lit.bg); scene.environmentIntensity = lit.env;
+    [lamp, lamp2].forEach((l, i) => { const d = lit.lamps[i]; l.intensity = d ? d.i : 0; if (d) { l.position.set(...d.at); l.color.set(d.c); l.distance = d.d ?? 30; } });
+    const U = grade.material.uniforms; U.e.value = lit.exp; U.tint.value.set(...lit.tint); U.sat.value = lit.sat; U.vig.value = lit.vig; U.fade.value = f.fade ?? 0;
+    const at = f.focusAt ?? f.cam.look; for (const l of [sun, sky]) l.target.position.set(at[0], 2, at[2]);
+    for (const n of CAST) {
+      const p = f.cast[n], c = cast[n]; c.root.visible = !!p; if (!p) continue;
+      c.root.position.set(...p.at); c.root.rotation.set((p.rx ?? 0) * RAD, (p.ry ?? 0) * RAD, (p.rz ?? 0) * RAD, 'YXZ'); c.root.scale.setScalar(p.s ?? 1);
+      for (const j of ['Torso', 'Head', 'LeftArm', 'RightArm', 'LeftLeg', 'RightLeg']) { const r = p[j] ?? [0, 0, 0]; c.j(j).rotation.set(r[0] * RAD, r[1] * RAD, r[2] * RAD, 'YXZ'); }
+      c.face(p.face ?? {});
+    }
+    for (const n of propNames) nodes[n].visible = false;
+    for (let [n, p] of Object.entries(f.props ?? {})) {
+      if (n.includes(':') && !nodes['Prop_' + n]) { nodes['Prop_' + n] = nodes['Prop_' + n.split(':')[0]].clone(true); propNames.push(n = 'Prop_' + n); n = n.slice(5); }
+      const o = nodes['Prop_' + n], parent = p.in ? nodes[p.in] : gltf.scene; if (!o) throw Error('no prop ' + n); if (o.parent !== parent) parent.add(o); o.visible = true;
+      o.position.set(...p.at); o.rotation.set((p.rx ?? 0) * RAD, (p.ry ?? 0) * RAD, (p.rz ?? 0) * RAD, 'YXZ'); Array.isArray(p.s) ? o.scale.set(...p.s) : o.scale.setScalar(p.s ?? 1);
+    }
+    if (nodes.WallF) nodes.WallF.visible = !!f.light?.front;
+    for (const n of f.light?.hide ?? []) nodes[n].visible = false;
+    for (const n of hidden) if (!(f.light?.hide ?? []).includes(n)) nodes[n].visible = true;
+    hidden = f.light?.hide ?? [];
+  }
+  let hidden = [];
   function pose(t) {
     for (const [n, p] of Object.entries(perform(t))) {
       const c = cast[n]; c.root.position.y = c.y + (p.sit ?? 0) + (p.y ?? 0);
@@ -99,9 +138,9 @@ export async function createFilm(canvas, W, H, { shots, captions, perform, MODEL
   return {
     scene, camera, nodes,
     render(t, samples = 24, override) {
-      pose(t); caption(override ? -1 : t);
-      const c = override ?? (shots.find(s => t < s.to) ?? shots.at(-1)).camera(t);
-      for (const n of [...CAST, 'Chair']) if (nodes[n]) nodes[n].visible = !c.hide?.includes(n);
+      const F = frame?.(t); F ? stage(F) : pose(t); caption(override ? -1 : t);
+      const c = override ?? F?.cam ?? (shots.find(s => t < s.to) ?? shots.at(-1)).camera(t);
+      if (!F) for (const n of [...CAST, 'Chair']) if (nodes[n]) nodes[n].visible = !c.hide?.includes(n);
       camera.fov = c.fov; base.fromArray(c.pos); aim.fromArray(c.look);
       camera.up.set(0, 1, 0); camera.position.copy(base); camera.lookAt(aim); camera.rotateZ((c.roll ?? 0) * RAD); camera.updateMatrixWorld();
       camera.matrixWorld.extractBasis(right, up, fwd); right.multiplyScalar(1); up.multiplyScalar(1);
@@ -110,9 +149,9 @@ export async function createFilm(canvas, W, H, { shots, captions, perform, MODEL
       add.material.uniforms.k.value = 1 / samples;
       for (let i = 0; i < samples; i++) {
         const a = halton(i + 1, 2), b = halton(i + 1, 3), d = halton(i + 1, 5), e = halton(i + 1, 7);
-        sun.position.set(4.5 + (a - .5) * 4.2, 11 + (d - .5) * 2, 9.5 + (b - .5) * 4.2); sun.intensity = 1.95;
+        const T = F ? sun.target.position : { x: 0, z: 0 }; sun.position.set(T.x + lit.from[0] + (a - .5) * lit.soft, lit.from[1] + (d - .5) * 2, T.z + lit.from[2] + (b - .5) * lit.soft); sun.intensity = lit.sunI;
         const ph = 2 * Math.PI * (i * .618034 % 1), y = .12 + .88 * (i + .5) / samples, r = Math.sqrt(1 - y * y);
-        sky.position.set(Math.cos(ph) * r, y, Math.sin(ph) * r + .25).normalize().multiplyScalar(22).add(sky.target.position); sky.intensity = 2.1;
+        sky.position.set(Math.cos(ph) * r, y, Math.sin(ph) * r + .25).normalize().multiplyScalar(22).add(sky.target.position); sky.intensity = lit.skyI;
         // lens jitter: shift the camera on a disc, shear the frustum so the focus plane stays put
         const lr = (c.lens ?? 0) * Math.sqrt(d), la = 2 * Math.PI * e, dx = Math.cos(la) * lr, dy = Math.sin(la) * lr;
         camera.position.copy(base).addScaledVector(right, dx).addScaledVector(up, dy); camera.quaternion.copy(q);

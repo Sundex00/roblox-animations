@@ -82,17 +82,23 @@ def agent_arm(c, f): piece(c, (44, 48, 56), rect(.08, .84, .92, 1.16)); paint(c,
 def agent_leg(c, f):
     if f == 'front': piece(c, (44, 48, 56), rect(.14, .7, .86, 1.14))
 # a student: teal sweater vest, rolled sleeves
-def pia_torso(c, f):
+def pia_torso(c, f, who='pia'):
     h, w = c.shape[:2]; y, x = grid(h, w); c *= (1 + .05 * np.sin(x / S * 2 * np.pi * 14))[..., None]; paint(c, GOLD, rect(0, 1.7, 2, 1.76)); paint(c, CREAM, rect(0, 1.78, 2, 1.81))
     if f != 'front': return
-    piece(c, CREAM, poly([(.6, -.02), (1.4, -.02), (1, .7)])); open_neck(c, SKINS['pia'], .26)
+    piece(c, CREAM, poly([(.6, -.02), (1.4, -.02), (1, .7)])); open_neck(c, SKINS[who], .26)
     for q in (1, -1): paint(c, GOLD, line([(1 - q * .42, -.02), (1, .74)], .05)); piece(c, CREAM, poly([(1 - q * .32, -.02), (1 - q * .02, .3), (1 - q * .3, .46), (1 - q * .5, .06)]))
     crest(c, 1.55, .92)
-def pia_leg(c, f):
+def pia_leg(c, f, who='pia'):
     h, w = c.shape[:2]; y, x = grid(h, w); k = (x / S * 5) % 1; m = (y < .66 * S)[..., None]
-    c[:] = np.where(m, col(*TEAL) * (.6 + .5 * k)[..., None], np.where((y < .95 * S)[..., None], col(*SKINS['pia']), col(*CREAM) * (1 + .03 * np.sin(x / S * 2 * np.pi * 16))[..., None])); soft(c, rect(0, .66, 1, .72), .6, 8); paint(c, GOLD, rect(0, 1.02, 1, 1.07))
+    c[:] = np.where(m, col(*TEAL) * (.6 + .5 * k)[..., None], np.where((y < .95 * S)[..., None], col(*SKINS[who]), col(*CREAM) * (1 + .03 * np.sin(x / S * 2 * np.pi * 16))[..., None])); soft(c, rect(0, .66, 1, .72), .6, 8); paint(c, GOLD, rect(0, 1.02, 1, 1.07))
 
-SKINS = dict(remy=(250, 208, 166), ivy=(252, 222, 196), bram=(138, 86, 54), holt=(232, 184, 144), pia=(212, 154, 106), agent=(22, 24, 29))
+SKINS = dict(remy=(250, 208, 166), ivy=(252, 222, 196), bram=(138, 86, 54), holt=(232, 184, 144), pia=(212, 154, 106), agent=(22, 24, 29), dex=(244, 200, 158), finn=(112, 70, 46), mae=(250, 214, 184), lou=(190, 132, 90), vera=(238, 190, 150))
+def vera_torso(c, f):
+    if f != 'front': return
+    piece(c, CREAM, poly([(.6, -.02), (1.4, -.02), (1, .86)])); open_neck(c, SKINS['vera'], .36)
+    for q in (1, -1): piece(c, (40, 52, 96), poly([(1 - q * .42, -.02), (1, .9), (1 - q * .46, .8), (1 - q * .7, .3)]), .5)
+    for y in (1.1, 1.4): soft(c, oval(1.05, y, .05), .6, 3); paint(c, (240, 210, 140), oval(1.05, y, .04))
+shirt_arm = lambda c, f: c.__setitem__(slice(None), cloth(CREAM)(*c.shape[:2]))
 def paint_hair(name, stops):
     """Broad painted clumps with one clean highlight band: no fine stripes."""
     H, W = 512, 512; y, x = grid(H, W); v = y / H
@@ -108,6 +114,12 @@ if __name__ == '__main__':
             lambda: atlas('holt', cloth((92, 68, 56)), cloth((80, 58, 48)), (50, 28, 20), torso=holt_torso, cuff=lambda c, hand: paint(c, CREAM, rect(0, hand - .07, 1, hand)), skin=SKINS['holt'], sole=(26, 16, 12)),
             lambda: atlas('agent', cloth((28, 30, 36)), cloth((26, 28, 34)), (14, 14, 17), torso=agent_torso, arm=agent_arm, leg=agent_leg, skin=(18, 19, 23), sole=(34, 36, 42), shoe_y=1.4),
             lambda: atlas('pia', cloth(TEAL), cloth(TEAL), (120, 62, 36), torso=pia_torso, arm=lambda c, f: c.__setitem__(slice(None), cloth(CREAM)(*c.shape[:2])), hand=1.0, skin=SKINS['pia'], leg=pia_leg, sole=(60, 30, 20)),
+            lambda: atlas('dex', cloth(TEAL), cloth((62, 66, 84)), (60, 60, 70), torso=lambda c, f: pia_torso(c, f, 'dex'), arm=shirt_arm, hand=1.0, skin=SKINS['dex'], leg=lambda c, f: None, sole=(230, 230, 230)),
+            lambda: atlas('finn', cloth(TEAL), cloth((62, 66, 84)), (206, 60, 40), torso=lambda c, f: pia_torso(c, f, 'finn'), arm=shirt_arm, hand=1.58, skin=SKINS['finn'], leg=lambda c, f: None, sole=(240, 240, 240)),
+            lambda: atlas('mae', cloth(TEAL), cloth(TEAL), (40, 40, 52), torso=lambda c, f: pia_torso(c, f, 'mae'), arm=shirt_arm, hand=1.58, skin=SKINS['mae'], leg=lambda c, f: pia_leg(c, f, 'mae'), sole=(20, 20, 26)),
+            lambda: atlas('lou', cloth(TEAL), cloth(TEAL), (230, 230, 226), torso=lambda c, f: pia_torso(c, f, 'lou'), arm=shirt_arm, hand=1.0, skin=SKINS['lou'], leg=lambda c, f: pia_leg(c, f, 'lou'), sole=(240, 178, 46)),
+            lambda: atlas('vera', cloth((48, 62, 112)), cloth((40, 50, 92)), (30, 28, 40), torso=vera_torso, skin=SKINS['vera'], sole=(16, 16, 20), leg=lambda c, f: None),
+            lambda: paint_hair('hair_coal', [(0, (12, 10, 12)), (.35, (30, 26, 30)), (.65, (56, 50, 58)), (1, (120, 112, 128))]),
             lambda: paint_hair('hair_sand', [(0, (120, 74, 34)), (.35, (190, 132, 66)), (.65, (232, 184, 104)), (1, (255, 236, 176))]),
             lambda: paint_hair('hair_night', [(0, (10, 7, 20)), (.35, (30, 20, 48)), (.65, (62, 42, 98)), (1, (150, 112, 206))]),
             lambda: paint_hair('hair_pink', [(0, (150, 22, 80)), (.35, (232, 56, 128)), (.65, (255, 112, 170)), (1, (255, 206, 226))]),
