@@ -15,7 +15,8 @@ See README.md for the commands.
 - Speed-up: `ffmpeg -i in.mp3 -af "aresample=44100:resampler=soxr,asetrate=44100*1.37,aresample=44100:resampler=soxr,loudnorm=I=-14:TP=-1.5" -ar 44100 out.wav`
 - Basis: the user's reference clip, same script regenerated. Adam needs 1.37x for tempo and 1.38x for pitch, so one plain speed-up explains both; Brian does not fit (1.42x / 1.67x). Target pace about 250 words per minute.
 - Status: approved by the user on 2026-12-29. Use this voice for the official short.
-- Check that their ElevenLabs plan allows commercial use before publishing (free plan as of 2026-12-29).
+- Plan: Creator since 2026-12-29, which includes commercial use. The official voice-over was recorded after the upgrade.
+- Other voices in the official short: Ivy = Jessica `cgSgspJ2msm6clMCkdW9` at 1.12x, agent = Brian `nPczCjzI2devNBz1zQrb` at 1.0x (awaiting the user's approval).
 - Order: voice first, then divide the ElevenLabs word timings by 1.37, then animate and caption to them.
 
 **Captions: made with Remotion**, over a caption-free Three.js render. Not installed yet.
