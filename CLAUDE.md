@@ -10,13 +10,12 @@ See README.md for the commands.
 
 ## Production notes for the official short
 
-**Voice-over: ElevenLabs "Adam", sped up so the pitch rises with it.**
-- Voice ID `pNInz6obpgDQGcFmaJgB` (ElevenLabs default voice: deep male narrator).
-- Generate at normal speed, then play about 1.3-1.4x faster with pitch lock OFF (about +4.5 to +6 semitones). Start at 1.35x:
-  `ffmpeg -i in.wav -af "aresample=44100,asetrate=44100*1.35,aresample=44100" out.wav`
-- Target pace after the speed-up: about 225-265 words per minute.
-- Confidence: likely, not confirmed. It is the voice named most often, but no creator has confirmed it and channels differ. Compare a test line by ear with a video the user picks before recording everything.
-- Needs an ElevenLabs API key from the user. Check that their plan allows commercial use before publishing.
-- Order: voice first, then word timings from the final sped-up audio, then animation and captions timed to them.
+**Voice-over: ElevenLabs "Adam - Dominant, Firm", Turbo v2.5, sped up 1.37x with the pitch rising.**
+- Voice ID `pNInz6obpgDQGcFmaJgB`, model `eleven_turbo_v2_5`, default settings. Generate through the connected ElevenLabs tools.
+- Speed-up: `ffmpeg -i in.mp3 -af "aresample=44100:resampler=soxr,asetrate=44100*1.37,aresample=44100:resampler=soxr,loudnorm=I=-14:TP=-1.5" -ar 44100 out.wav`
+- Basis: the user's reference clip, same script regenerated. Adam needs 1.37x for tempo and 1.38x for pitch, so one plain speed-up explains both; Brian does not fit (1.42x / 1.67x). Target pace about 250 words per minute.
+- Status: awaiting the user's approval by ear.
+- Check that their ElevenLabs plan allows commercial use before publishing (free plan as of 2026-12-29).
+- Order: voice first, then divide the ElevenLabs word timings by 1.37, then animate and caption to them.
 
 **Captions: made with Remotion**, over a caption-free Three.js render. Not installed yet.
