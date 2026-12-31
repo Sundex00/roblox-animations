@@ -4,14 +4,17 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
 import { makeFace } from './face.js';
 
 const RAD = Math.PI / 180;
 const halton = (i, b) => { let f = 1, r = 0; for (; i > 0; i = Math.floor(i / b)) { f /= b; r += f * (i % b); } return r; };
 const VS = 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 
-/** film: { shots, captions, perform, MODEL?, CAST?, LAMP? } - see film.js */
-export async function createFilm(canvas, W, H, { shots, captions, perform, MODEL = 'short', CAST = ['Dad', 'Mom', 'Kid'], LAMP = [-6.1, 5.6, -4.2], CLONES = {}, frame, ROOMS = {} }) {
+/** film: { shots, captions, perform, MODEL?, CAST?, LAMP? } - see film.js
+ *  FAR: how far the camera sees. LAMPS: number of point lights a frame may use. MIRRORS: { set: [{ at, ry, w, h }] }, real reflections.
+ *  setup({ THREE, scene, nodes }): may add its own objects and return update(frame, t), called for every frame. */
+export async function createFilm(canvas, W, H, { shots, captions, perform, MODEL = 'short', CAST = ['Dad', 'Mom', 'Kid'], LAMP = [-6.1, 5.6, -4.2], CLONES = {}, frame, ROOMS = {}, FAR = 60, LAMPS = 2, MIRRORS = {}, setup }) {
   const renderer = new THREE.WebGLRenderer({ canvas, preserveDrawingBuffer: true });
   renderer.setSize(W, H, false); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.BasicShadowMap;      // the averaging does the softening
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#bfe3f2');
@@ -65,8 +68,9 @@ export async function createFilm(canvas, W, H, { shots, captions, perform, MODEL
   const sun = light('#ffe9c8', 2048, 11), sky = light('#fff0dc', 1024, 11);
   const hemi = new THREE.HemisphereLight('#fff3e0', '#d08a55', .95), lamp2 = new THREE.PointLight('#fff', 0, 30, 1.6); scene.add(hemi, lamp2);
   const lamp = new THREE.PointLight('#ffcf8a', 9, 9, 2); if (LAMP) lamp.position.set(...LAMP); else lamp.intensity = 0; scene.add(lamp);
+  const lamps = [lamp, lamp2, ...Array.from({ length: LAMPS - 2 }, () => { const l = new THREE.PointLight('#fff', 0, 30, 1.6); scene.add(l); return l; })];
 
-  const camera = new THREE.PerspectiveCamera(40, W / H, .3, 60);
+  const camera = new THREE.PerspectiveCamera(40, W / H, .3, FAR);
   const opt = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
   const pass = new THREE.WebGLRenderTarget(W, H, opt), sum = new THREE.WebGLRenderTarget(W, H, { ...opt, type: THREE.FloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false });
   const add = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { t: { value: pass.texture }, k: { value: 1 } }, vertexShader: VS, fragmentShader: 'varying vec2 v; uniform sampler2D t; uniform float k; void main(){ gl_FragColor = vec4(min(texture2D(t, v).rgb, vec3(4.)) * k, 1.); }', blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, depthTest: false, depthWrite: false }));
@@ -93,12 +97,13 @@ export async function createFilm(canvas, W, H, { shots, captions, perform, MODEL
   function stage(f) {
     for (const n of sets) nodes[n].visible = n === 'Set_' + f.set;
     lit = { ...LIGHT, ...f.light }; sun.color.set(lit.sun); sky.color.set(lit.sky); hemi.color.set(lit.hemi[0]); hemi.groundColor.set(lit.hemi[1]); hemi.intensity = lit.hemi[2]; scene.background.set(lit.bg); scene.environmentIntensity = lit.env;
-    [lamp, lamp2].forEach((l, i) => { const d = lit.lamps[i]; l.intensity = d ? d.i : 0; if (d) { l.position.set(...d.at); l.color.set(d.c); l.distance = d.d ?? 30; } });
+    lamps.forEach((l, i) => { const d = lit.lamps[i]; l.intensity = d ? d.i : 0; if (d) { l.position.set(...d.at); l.color.set(d.c); l.distance = d.d ?? 30; } });
     const U = grade.material.uniforms; U.e.value = lit.exp; U.tint.value.set(...lit.tint); U.sat.value = lit.sat; U.vig.value = lit.vig; U.fade.value = f.fade ?? 0;
     const at = f.focusAt ?? f.cam.look; for (const l of [sun, sky]) l.target.position.set(at[0], 2, at[2]);
     for (const n of CAST) {
       const p = f.cast[n], c = cast[n]; c.root.visible = !!p; if (!p) continue;
-      c.root.position.set(...p.at); c.root.rotation.set((p.rx ?? 0) * RAD, (p.ry ?? 0) * RAD, (p.rz ?? 0) * RAD, 'YXZ'); c.root.scale.setScalar(p.s ?? 1);
+      c.root.position.set(...p.at); c.root.rotation.set((p.rx ?? 0) * RAD, (p.ry ?? 0) * RAD, (p.rz ?? 0) * RAD, 'YXZ'); Array.isArray(p.s) ? c.root.scale.set(...p.s) : c.root.scale.setScalar(p.s ?? 1);
+      if (mirrors.length) c.root.traverse(o => o.layers.set(p.only === 'mirror' ? 1 : 0));                 // layer 1 is seen by mirrors alone
       for (const j of ['Torso', 'Head', 'LeftArm', 'RightArm', 'LeftLeg', 'RightLeg']) { const r = p[j] ?? [0, 0, 0]; c.j(j).rotation.set(r[0] * RAD, r[1] * RAD, r[2] * RAD, 'YXZ'); }
       c.face(p.face ?? {});
     }
@@ -111,7 +116,8 @@ export async function createFilm(canvas, W, H, { shots, captions, perform, MODEL
     if (nodes.WallF) nodes.WallF.visible = !!f.light?.front;
     for (const n of f.light?.hide ?? []) nodes[n].visible = false;
     for (const n of hidden) if (!(f.light?.hide ?? []).includes(n)) nodes[n].visible = true;
-    hidden = f.light?.hide ?? []; effects(f.fx);
+    hidden = f.light?.hide ?? []; effects(f.fx); beam(f.beams);
+    for (const m of mirrors) m.visible = m.userData.set === f.set;
   }
   // Fire and steam: every puff has a birth time, so any frame can be drawn on its own. An emitter sits on a joint
   // (in, at, dir in that joint's space) and puffs leave it, spread, rise and shrink.
@@ -139,6 +145,25 @@ export async function createFilm(canvas, W, H, { shots, captions, perform, MODEL
     puffs.count = n; puffs.visible = n > 0; puffs.instanceMatrix.needsUpdate = true; if (puffs.instanceColor) puffs.instanceColor.needsUpdate = true;
   }
   let hidden = [];
+  // Mirrors: a second camera behind the glass redraws the room. It also sees layer 1.
+  const mirrors = Object.entries(MIRRORS).flatMap(([set, list]) => list.map(({ at, ry = 0, w, h, tint = 0xdfe6f2 }) => {
+    const m = new Reflector(new THREE.PlaneGeometry(w, h), { textureWidth: Math.round(W * .9), textureHeight: Math.round(H * .9), color: tint, multisample: 0, clipBias: .002, shader: { ...Reflector.ReflectorShader, fragmentShader: 'uniform vec3 color; uniform sampler2D tDiffuse; varying vec4 vUv; void main(){ gl_FragColor = vec4(texture2DProj(tDiffuse, vUv).rgb * color, 1.); }' } });
+    m.position.set(...at); m.rotation.y = ry * RAD; m.userData.set = set; m.getReflectionCamera(camera).layers.enable(1); scene.add(m); return m;
+  }));
+  // Beams of light: soft cones. { in, at, dir (in that joint's space), len, r0, r1, c, i }
+  const cones = []; const beamMat = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { c: { value: new THREE.Color() }, i: { value: 1 } },
+    vertexShader: 'varying float k; varying vec3 n, e; void main(){ k = uv.y; vec4 p = modelViewMatrix * vec4(position, 1.); n = normalize(normalMatrix * normal); e = normalize(-p.xyz); gl_Position = projectionMatrix * p; }',
+    fragmentShader: 'varying float k; varying vec3 n, e; uniform vec3 c; uniform float i; void main(){ float f = pow(abs(dot(normalize(n), normalize(e))), 1.6) * pow(k, 1.7); gl_FragColor = vec4(c * i * f, 1.); }' });
+  function beam(list = []) {
+    list.forEach((b, j) => {
+      const o = cones[j] ??= (() => { const x = new THREE.Mesh(new THREE.BufferGeometry(), beamMat()); x.frustumCulled = false; scene.add(x); return x; })(), key = [b.len, b.r0, b.r1].join();
+      if (o.userData.key !== key) { o.geometry.dispose(); o.geometry = new THREE.CylinderGeometry(b.r0 ?? .15, b.r1 ?? 1.6, b.len ?? 8, 40, 12, true).translate(0, -(b.len ?? 8) / 2, 0); o.userData.key = key; }
+      const J = nodes[b.in]; at0.set(...b.at); d0.set(...b.dir); if (J) { J.updateWorldMatrix(true, false); at0.applyMatrix4(J.matrixWorld); d0.transformDirection(J.matrixWorld); }
+      o.position.copy(at0); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), d0.normalize()); o.material.uniforms.c.value.set(b.c ?? '#ffeebb'); o.material.uniforms.i.value = b.i ?? .5; o.visible = true;
+    });
+    for (let j = list.length; j < cones.length; j++) cones[j].visible = false;
+  }
+  const extra = setup?.({ THREE, scene, nodes });
   function pose(t) {
     for (const [n, p] of Object.entries(perform(t))) {
       const c = cast[n]; c.root.position.y = c.y + (p.sit ?? 0) + (p.y ?? 0);
@@ -163,9 +188,9 @@ export async function createFilm(canvas, W, H, { shots, captions, perform, MODEL
   return {
     scene, camera, nodes,
     /** Poses a frame without drawing it, for scripts/check-film.mjs. */
-    poseOnly(t) { const F = frame(t), c = F.cam; stage(F); camera.fov = c.fov; camera.clearViewOffset(); camera.up.set(0, 1, 0); camera.position.fromArray(c.pos); camera.lookAt(new THREE.Vector3(...c.look)); camera.rotateZ((c.roll ?? 0) * RAD); scene.updateMatrixWorld(); camera.updateMatrixWorld(); return F; },
+    poseOnly(t) { const F = frame(t), c = F.cam; stage(F); extra?.(F, t); camera.fov = c.fov; camera.clearViewOffset(); camera.up.set(0, 1, 0); camera.position.fromArray(c.pos); camera.lookAt(new THREE.Vector3(...c.look)); camera.rotateZ((c.roll ?? 0) * RAD); scene.updateMatrixWorld(); camera.updateMatrixWorld(); return F; },
     render(t, samples = 24, override) {
-      const F = frame?.(t); F ? stage(F) : pose(t); caption(override ? -1 : t);
+      const F = frame?.(t); F ? stage(F) : pose(t); extra?.(F, t); caption(override ? -1 : t);
       const c = override ?? F?.cam ?? (shots.find(s => t < s.to) ?? shots.at(-1)).camera(t);
       if (!F) for (const n of [...CAST, 'Chair']) if (nodes[n]) nodes[n].visible = !c.hide?.includes(n);
       camera.fov = c.fov; base.fromArray(c.pos); aim.fromArray(c.look);

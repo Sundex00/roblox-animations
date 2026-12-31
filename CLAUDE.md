@@ -24,3 +24,9 @@ See README.md for the commands.
 **Cast for the official short** (approved): Remy, Ivy, Bram, Holt, Pia, Agent. Built by `npm run cast:textures`, then `npm run cast:model`; character sheet: `npm run short -- --film cast/sheet --stills 0,1,2 --out cast`.
 
 **This repo is public.** The script and voice files stay in `out/`, and the story's film in `web/private/` (neither is tracked), until the user agrees to publish them.
+
+## Second short (town set)
+
+- **Cast:** Wren (narrator), Nell (mum), Briggs (officer), Otis, Tam, Ruth, Gus, Hollow, and a dog as props. Built by `npm run town:textures`, then `npm run town:model`; sheet: `--film town/sheet`. New shorts still need their own cast.
+- **Voices:** narrator = Adam at 1.37x as above; mum = "Erin - Warm & Calm" `KgfQg1ByO5uLRtY4mzkh`, model `eleven_v4`, tags `[whispering, frightened]`, 1.0x. Mum's captions are pink (`MOM`).
+- Film: `web/private/moon/` and `out/moon/`, both untracked.

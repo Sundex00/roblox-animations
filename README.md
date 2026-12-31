@@ -36,10 +36,12 @@ A living-room set and three R6-style characters (Dad, Mom, Kid), rendered at 108
 | Cast (`blender/cast.py`) and its character sheet | `npm run cast:textures`, `npm run cast:model` |
 | School yard, exam room, hall, classroom, cafeteria, rooftop, props | `npm run school:textures`, `npm run school:model` |
 | Render a film without captions | `npm run short -- --film cast/sheet --out name` |
+| Small town: street, houses, bedroom, hallway, rooftop, hospital corridor, own cast and props | `npm run town:textures`, `npm run town:model` (preview: `--film town/sheet`) |
 | Retake the hero's ID photo on the file card (then rerun textures and model) | `npm run school:photo` |
 | Find bodies inside each other, furniture or walls, and floating characters | `npm run check:film -- --film cast/sheet` |
 | Add captions and sound (Remotion) | `npm run captions -- --video a.mp4 --audio a.wav --words a.words.json --out b.mp4` |
 
+- A film can also use real mirrors (`MIRRORS`), flashlight beams (`beams`), more lamps (`LAMPS`), and its own sky or effects (`setup`). They are described at the top of `web/js/short/render.js`; `web/js/town/sheet.js` shows them.
 - A film exports `frame(t)`, which returns the set, light, camera, cast poses and props for that moment. Reusable poses and expressions: `web/js/short/poses.js`.
 - `--film private/...` loads from `web/private/`, which is not tracked: unpublished stories go there.
 - `words.json` is a list of `[speaker, word, start, end]` in seconds.

@@ -1,0 +1,14 @@
+// Town cast and locations. 0 line-up, 1-7 bodies, 8-9 close-ups, 10+ locations.
+import { idle, mixIn } from '../short/poses.js';
+export const DURATION = 24, MODEL = 'town', LAMP = null, captions = [], shots = [], FAR = 140, LAMPS = 4;
+export const CAST = ['Wren', 'Nell', 'Briggs', 'Otis', 'Tam', 'Ruth', 'Gus', 'Hollow'];
+export const ROOMS = { Bed: [6, -6, 9], Entry: [4, -6, 9.5], Ward: [4, -20, 9] }, MIRRORS = { Bed: [{ at: [5.74, 4, 1], ry: -90, w: 3.3, h: 6.4 }] };
+const P = { Wren: { s: .88, face: { smile: .4, width: .11, brow: { y: .15, tilt: .05 } } }, Nell: { face: { smile: .6, width: .11, lashes: true, blush: '#ff8f8f', brow: { y: .16, tilt: -.02 } } }, Briggs: { s: 1.04, face: { smile: -.5, width: .1, eyes: .85 } }, Otis: { face: { smile: 0, width: .01, brow: { y: .16, tilt: -.03 } } }, Tam: { face: { smile: .5 } }, Ruth: { face: { smile: -.2, width: .08, lashes: true } }, Gus: { face: { open: .3, width: .1 } }, Hollow: { face: { none: true } } };
+const X = i => (i - 3.5) * 3.7, body = (n, x = 0, ry = 0) => ({ ...mixIn(idle(0)), at: [x, 0, 0], ry, ...P[n] });
+const cams = [['Street', [0, 5, 13], [0, 6, -20], 52], ['Street', [0, 14.4, -20], [0, 14.6, -31], 40], ['Front', [0, 6, 14], [0, 7.2, -4], 52], ['Front', [.5, 4.3, 5], [.3, 4, -4], 48], ['Bed', [3.6, 5.6, 6], [-.8, 3.6, -5], 56], ['Bed', [-1.5, 5, 3.6], [5.7, 4, .6], 50], ['Entry', [0, 5, 7.5], [0, 3.7, -5], 50], ['Roof', [1, 5.2, 9], [0, 3.4, -6], 52], ['Ward', [.8, 5, 8.5], [0, 4.2, -8], 50], ['Field', [0, 3.6, 10], [0, 4, -5], 50], ['Lunar', [0, 2.5, 13], [0, 4.6, 0], 50], ['Street', [6, 4, 14], [-1, 2.5, 3], 50]];
+export function frame(t) {
+  const i = Math.floor(t), sets = i >= 10 ? cams[i - 10] : null;
+  if (sets) { const [set, pos, look, fov] = sets; return { set, light: { lamps: [] }, cam: { pos, look, fov, focus: 14, lens: .01 }, cast: set === 'Bed' ? { Wren: body('Wren', 1.6, 90), Hollow: { ...body('Hollow', -1.4, 90), only: 'mirror' } } : {}, props: i === 21 ? { Car: { at: [0, 0, 3], ry: 20 }, CarRed: { in: 'Prop_Car', at: [0, 0, 0] }, CarBlue: { in: 'Prop_Car', at: [0, 0, 0] }, Sign: { at: [-4.6, .2, 6], ry: 30 }, Dog: { at: [3.4, 0, 8.5], ry: 10 }, DogHead: { in: 'Prop_Dog', at: [0, 2.2, 0] }, DogMask: { in: 'Prop_DogHead', at: [0, 0, 0] }, DogTail: { in: 'Prop_Dog', at: [0, .5, -.9], rx: -60 }, Umbrella: { at: [-1.8, 1, 9] }, Hat: { at: [1.2, .1, 10] }, Boots: { at: [-.2, .05, 10] } } : {} }; }
+  if (!i) return { set: 'x', cam: { pos: [0, 4.6, 36], look: [0, 3.6, 0], fov: 24, focus: 36, lens: .01 }, cast: Object.fromEntries(CAST.map((n, k) => [n, body(n, X(k), 0)])) };
+  const n = i > 7 ? ['Wren', 'Nell'][i - 8] : CAST[i - 1], k = P[n].s ?? 1; return { set: 'x', cam: i > 7 ? { pos: [1.4, 4.8 * k, 5], look: [0, 4.4 * k, 0], fov: 34, focus: 5, lens: .01 } : { pos: [2.6, 4.2, 13], look: [0, 2.9, 0], fov: 32, focus: 13, lens: .01 }, cast: { [n]: body(n, 0, 0) } };
+}
