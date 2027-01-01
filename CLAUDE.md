@@ -36,5 +36,5 @@ See README.md for the commands.
 - **Look:** sunny, saturated, comic; something funny to look at in every shot. Open mid-action on the first line; end on the punchline with no fade so it loops.
 - **Cast:** Robin (narrator, they), Walter (dad), Dot (officer), Juno (judge), Milo, Bea, Ned, Fay, Sly, Kit, Lola. Built by `npm run kidtown:textures`, then `npm run kidtown:model`; sheet: `--film kidtown/sheet`. Shared Blender helpers: `blender/parts.py`.
 - **Voices:** narrator = Adam as above; dad = Miller `pCL8Ua4MoAGISUaDmw69` at 1.08x; officer = Lulu `ocZQ262SsZb9RIxcQBOj` and judge = Fena `BlgEcC0TfWpBak7FmvHW`, both at 1.06x. Caption colours: dad sky blue, officer yellow, judge orange.
-- **Sound:** effects and two music tracks from ElevenLabs, small sounds synthesised, all timed to the picture, music ducked under the voice, about -14.5 LUFS. The last music section ends on a bar line so the loop runs on.
+- **Sound:** no music (the user does not want it). Voices plus sound effects only: ElevenLabs effects and small synthesised sounds, timed to the picture, about -14.5 LUFS.
 - Film, sounds and mix: `web/private/kids/` and `out/kids/`, both untracked.
