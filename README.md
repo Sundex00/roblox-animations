@@ -37,6 +37,7 @@ A living-room set and three R6-style characters (Dad, Mom, Kid), rendered at 108
 | School yard, exam room, hall, classroom, cafeteria, rooftop, props | `npm run school:textures`, `npm run school:model` |
 | Render a film without captions | `npm run short -- --film cast/sheet --out name` |
 | Small town: street, houses, bedroom, hallway, rooftop, hospital corridor, own cast and props | `npm run town:textures`, `npm run town:model` (preview: `--film town/sheet`) |
+| Bright town: street, bank, station, kitchen, council, den, court, own cast and comedy props | `npm run kidtown:textures`, `npm run kidtown:model` (preview: `--film kidtown/sheet`) |
 | Retake the hero's ID photo on the file card (then rerun textures and model) | `npm run school:photo` |
 | Find bodies inside each other, furniture or walls, and floating characters | `npm run check:film -- --film cast/sheet` |
 | Add captions and sound (Remotion) | `npm run captions -- --video a.mp4 --audio a.wav --words a.words.json --out b.mp4` |

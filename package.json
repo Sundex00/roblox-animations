@@ -16,6 +16,8 @@
     "school:model": "blender -b --factory-startup --python-exit-code 1 -P blender/build_school.py",
     "town:textures": "python3 blender/town_textures.py",
     "town:model": "blender -b --factory-startup --python-exit-code 1 -P blender/build_town.py",
+    "kidtown:textures": "python3 blender/kidtown_textures.py",
+    "kidtown:model": "blender -b --factory-startup --python-exit-code 1 -P blender/build_kidtown.py",
     "short": "node scripts/render-short.mjs",
     "captions": "node captions/render.mjs",
     "check:film": "node scripts/check-film.mjs"

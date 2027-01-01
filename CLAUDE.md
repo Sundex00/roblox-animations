@@ -30,3 +30,11 @@ See README.md for the commands.
 - **Cast:** Wren (narrator), Nell (mum), Briggs (officer), Otis, Tam, Ruth, Gus, Hollow, and a dog as props. Built by `npm run town:textures`, then `npm run town:model`; sheet: `--film town/sheet`. New shorts still need their own cast.
 - **Voices:** narrator = Adam at 1.37x as above; mum = "Erin - Warm & Calm" `KgfQg1ByO5uLRtY4mzkh`, model `eleven_v4`, tags `[whispering, frightened]`, 1.0x. Mum's captions are pink (`MOM`).
 - Film: `web/private/moon/` and `out/moon/`, both untracked.
+
+## Third short (bright town set)
+
+- **Look:** sunny, saturated, comic; something funny to look at in every shot. Open mid-action on the first line; end on the punchline with no fade so it loops.
+- **Cast:** Robin (narrator, they), Walter (dad), Dot (officer), Juno (judge), Milo, Bea, Ned, Fay, Sly, Kit, Lola. Built by `npm run kidtown:textures`, then `npm run kidtown:model`; sheet: `--film kidtown/sheet`. Shared Blender helpers: `blender/parts.py`.
+- **Voices:** narrator = Adam as above; dad = Miller `pCL8Ua4MoAGISUaDmw69` at 1.08x; officer = Lulu `ocZQ262SsZb9RIxcQBOj` and judge = Fena `BlgEcC0TfWpBak7FmvHW`, both at 1.06x. Caption colours: dad sky blue, officer yellow, judge orange.
+- **Sound:** effects and two music tracks from ElevenLabs, small sounds synthesised, all timed to the picture, music ducked under the voice, about -14.5 LUFS. The last music section ends on a bar line so the loop runs on.
+- Film, sounds and mix: `web/private/kids/` and `out/kids/`, both untracked.

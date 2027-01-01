@@ -7,7 +7,7 @@ const SIZE = 80, MAX_WIDTH = 760;          // for a 1080-wide video: leaves 160 
 const font = delayRender('font'), pen = document.createElement('canvas').getContext('2d');
 const widthOf = (text, size) => { pen.font = `700 ${size}px Poppins`; return pen.measureText(text).width; };
 new FontFace('Poppins', `url(${staticFile('poppins-latin-700-normal.woff2')})`, { weight: '700' }).load().then(f => { document.fonts.add(f); registerRoot(Root); continueRender(font); });
-const COLOURS = { ADAM: '#ffffff', GIRL: '#ff8fc4', MOM: '#ff8fc4', AGENT: '#ff4a42' };
+const COLOURS = { ADAM: '#ffffff', GIRL: '#ff8fc4', MOM: '#ff8fc4', AGENT: '#ff4a42', DAD: '#6fd0ff', OFFICER: '#ffd83a', JUDGE: '#ff9a5c' };
 
 /** Up to three words at a time, never across a pause, a sentence end or a change of speaker. */
 export function group(words) {

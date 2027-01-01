@@ -1,20 +1,8 @@
 """The small-town cast. Imported by build_town.py."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from kit import *
+from parts import *
 SK = dict(wren='f6cdaa', nell='f8d4b6', briggs='c48e68', otis='ecbe98', tam='784e36', ruth='fad8be', gus='deaa7e')
 def person(name, x): return character(name, (x, 0, 0), 0, skin=SK[name.lower()], neck=(.5, .22, .44, .3))
-def hairmat(n, r=.55): return mat(n, tex=n, rough=r, bump=.35)
-def flat(n, c, r=.85, metal=0): return mat(n, c, rough=r, metal=metal)
-def ball(name, m, c, r, parent, s=(1, 1, 1), sub=3):
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=sub, radius=r, location=P(*c)); o = bpy.context.object; o.name = name; o.scale = (s[0], s[2], s[1]); o.parent = parent; o.data.materials.append(m); o.data.shade_smooth(); return o
-def brim(name, m, parent, r0, r1, a, y0, y1, th=.05):
-    """Curved peak of a cap: a sector reaching out from the front."""
-    N = 24; vs = []
-    for t in (0, th):
-        for i in range(N + 1):
-            u = -a + 2 * a * i / N; k = math.cos(u / a * math.pi / 2) ** .6; r = r0 + (r1 - r0) * k; vs += [P(r0 * math.sin(u), y0 - t, r0 * math.cos(u)), P(r * math.sin(u), y0 + (y1 - y0) * k - t, r * math.cos(u))]
-    m2 = 2 * (N + 1); f = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(N)]; f += [tuple(m2 + v for v in q[::-1]) for q in f]; f += [(2 * i + 1, m2 + 2 * i + 1, m2 + 2 * i + 3, 2 * i + 3) for i in range(N)]
-    me = bpy.data.meshes.new(name); me.from_pydata(vs, [], f); return link(name, me, m, parent, None, 50)
 
 # Wren: thick bed-hair pushed to one side, tufts sticking out by the ears
 h = person('Wren', 0); m = hairmat('hair_umber'); b = mat('wren_b_Outfit', tex='wren_b', rough=.82)
