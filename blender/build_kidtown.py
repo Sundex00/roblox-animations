@@ -103,7 +103,7 @@ begin()
 room(mat('Wall_sky', tex='plaster_sky', rough=.95, bump=.2), mat('Floor_boards', tex='floor', rough=.5, bump=.35), 8, -7, 15, 12); wall(mat('Wall_sky'), 'f', 15, -8, 8, 0, 12)
 box('JWain', WOOD(), (0, 2.6, -6.8), (15.8, 5.2, .3), .05, 5); box('JPlat', WOOD(), (0, 1.45, -5.0), (7.2, 2.9, 3.6), .05, 4); box('JFr', WOOD(), (0, 2.45, -2.8), (7.4, 4.9, .7), .08, 4); box('JTop', WOOD(), (0, 4.98, -2.95), (7.8, .22, 1.6), .06, 4)
 for x in (-2.5, 2.5): box('JPan', flat('PanRed', 'c62a3c', .6), (x, 2.5, -2.43), (1.7, 3.2, .08), .05); box('JPanG', GOLDM(), (x, 2.5, -2.46), (1.9, 3.4, .06), .05)
-pic('JOrd', 'sign_order', (0, 9.3, -6.7), 5.2, 1.95, back=GOLDM()); star3(None, (0, 2.7, -2.4), 1.05, GOLDM(), th=.16)
+pic('JOrd', 'sign_order', (0, 10.1, -6.7), 5.2, 1.95, back=GOLDM()); star3(None, (0, 2.7, -2.4), 1.05, GOLDM(), th=.16)
 for s in (1, -1): rod('JPole', GOLDM(), (s * 4.9, 0, -5.6), (s * 4.9, 9.2, -5.6), .09, None); ball('JPt', GOLDM(), (s * 4.9, 9.3, -5.6), .24, None, sub=2); [box('JFlag', flat('Flag' + c, c), (s * (4.9 + .28 + .46 * i), 7.2, -5.6 + .1 * (i % 2)), (.5, 3.2, .14), .06, 1, seg=3) for i, c in enumerate(('3aa0f0', 'ffd23c', '3aa0f0'))]
 for s in (1, -1): window(s * 6.3, 8, -6.9, 1.9, 3.6)
 for z in (6.5, 10): bench(-3.9, 0, z, 5.6, 180); bench(3.9, 0, z, 5.6, 180)
