@@ -38,3 +38,4 @@ See README.md for the commands.
 - **Voices:** narrator = Adam as above; dad = Miller `pCL8Ua4MoAGISUaDmw69` at 1.08x; officer = Lulu `ocZQ262SsZb9RIxcQBOj` and judge = Fena `BlgEcC0TfWpBak7FmvHW`, both at 1.06x. Caption colours: dad sky blue, officer yellow, judge orange.
 - **Sound:** no music (the user does not want it). Voices plus sound effects only: ElevenLabs effects and small synthesised sounds, timed to the picture, about -14.5 LUFS.
 - Film, sounds and mix: `web/private/kids/` and `out/kids/`, both untracked.
+- **Titles:** always start with "In This Town".
