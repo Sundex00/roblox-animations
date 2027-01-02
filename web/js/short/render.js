@@ -163,7 +163,7 @@ export async function createFilm(canvas, W, H, { shots, captions, perform, MODEL
     });
     for (let j = list.length; j < cones.length; j++) cones[j].visible = false;
   }
-  const extra = setup?.({ THREE, scene, nodes });
+  const extra = setup?.({ THREE, scene, nodes }); if (extra?.ready) await extra.ready;          // pictures and the like
   function pose(t) {
     for (const [n, p] of Object.entries(perform(t))) {
       const c = cast[n]; c.root.position.y = c.y + (p.sit ?? 0) + (p.y ?? 0);

@@ -39,3 +39,10 @@ See README.md for the commands.
 - **Sound:** no music (the user does not want it). Voices plus sound effects only: ElevenLabs effects and small synthesised sounds, timed to the picture, about -14.5 LUFS.
 - Film, sounds and mix: `web/private/kids/` and `out/kids/`, both untracked.
 - **Titles:** always start with "In This Town".
+
+## Fourth short (harbour town set)
+- **Style:** back to the look of the first short, which the user prefers: low side light, deep shadow, colour that follows the story, cuts about every 1.8 s, characters who touch and pull each other, off-centre and over-the-shoulder framing. Avoid flat bright light, everyone facing the camera, and signs that explain the joke.
+- **Cast:** Theo (narrator), Pip (little brother, trailing scarf from `scarf()` in `harbour/sheet.js`), Mara (mum), Noor (friend), Amos (clock keeper), Hal, Bree, Dov. Built by `npm run harbour:textures`, then `npm run harbour:model`.
+- **Sets:** `Town` is one continuous place: the square with the clock at the origin, the street along +z (z 13 to 62), then the harbour. `Home` is the kitchen; its table fills a circle of radius 2.5 around (0, .2), so keep feet outside it.
+- **Captions:** MUM, BROTHER and OLDMAN have their own colours in `captions/src/index.jsx`.
+- **Memory:** run at most two preview renderers at once (each opens several pages); three ran out of memory.
