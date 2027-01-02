@@ -22,7 +22,8 @@ for s in (1, -1): [lock(f'Theo_S{s}{i}', m, h, [H(s * th, .62, 1.12), H(s * th, 
 for i in range(4): th = math.pi + (i - 1.5) * .46; lock(f'Theo_B{i}', m, h, [H(th, .6, 1.2), H(th, .8, .8), H(th, .76, .36), H(th, .84, .16)], .25, .12, (.8, 1, .08), 9)
 lathe('Theo_Roll', flat('RustKnit', 'ba5230', .95), (0, 1.98, 0), [(.5, -.06), (.62, 0), (.64, .1), (.58, .18), (.5, .16)], 32, bpy.data.objects['Theo_Torso'])
 # Pip, the little brother: soft round hair with one stubborn tuft, and a scarf far too long for him
-h = person('Pip', 5); m = hairmat('hair_russet'); hair_cap('Pip_Cap', m, h, lambda th: .92 - .42 * step(.75, 1.05, ang(th)) - .14 * step(1.8, 2.6, ang(th)), e=.13, grooves=9, depth=.025)
+h = person('Pip', 5); m = hairmat('hair_russet'); hair_cap('Pip_Cap', m, h, lambda th: .92 - .42 * step(.75, 1.05, ang(th)) - .14 * step(1.8, 2.6, ang(th)), e=.12, grooves=0, depth=0)
+for i in range(11): th = -2.9 + i * 5.8 / 10; lock(f'Pip_L{i}', m, h, [(.08 * math.sin(th), 1.35, -.1 + .08 * math.cos(th)), H(th, .5, 1.37 + .03 * (i % 2)), H(th + .12, .76, 1.14), H(th + .2, .79, .8 if abs(th) < 1 else .5)], .24, .1, (.35, 1, .1), 10)
 for i, (x, dx, dz, u) in enumerate([(-.1, -.34, -.12, .1), (.1, .3, -.28, .2), (0, .05, -.45, .14)]): lock(f'Pip_T{i}', m, h, [(x, 1.28, .2), (x + dx * .3, 1.42 + u * .7, .06), (x + dx, 1.4 + u, dz), (x + dx * 1.5, 1.24 + u, dz * 1.5 - .1)], .2, .12, (.7, 1, .05), 9)
 t = bpy.data.objects['Pip_Torso']; A, B = [flat('Knit' + c, c, .95) for c in STRIPE]
 for k, (y, r) in enumerate([(1.8, .78), (1.96, .74), (2.08, .68)]): ring(f'Pip_Wrap{k}', (A, B)[k % 2], (0, y, 0), r, .16, t, sy=.7)
